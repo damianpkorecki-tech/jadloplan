@@ -22,8 +22,8 @@ Wymaga Node.js i Android Studio.
     npx cap open android     # w Android Studio: Build > Generate Signed Bundle (.aab)
 
 ## Darmowe / Premium
-Darmowe: do 10 własnych przepisów, plan na bieżący i następny tydzień, kcal i makro, lista dla 1 sklepu.
-Premium (9,99 zł/mies. lub 79,99 zł/rok, 7 dni za darmo): bez limitu przepisów, witaminy i minerały,
+Darmowe: 15 gotowych przepisów, 1 własny przepis, plan na 2 tygodnie, kcal i makro, lista dla 1 sklepu.
+Premium (9,99 zł/mies. lub 79,99 zł/rok, 7 dni za darmo): wszystkie 50 gotowych przepisów, do 20 własnych, witaminy i minerały,
 kilka sklepów, plan na dowolnie długo, pomiary.
 
 Płatności: w przeglądarce działa tryb testowy (`Billing` w `app.js`). W wersji na Androida

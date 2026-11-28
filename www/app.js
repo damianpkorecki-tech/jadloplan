@@ -3,7 +3,8 @@
 // Wszystkie dane zostają w telefonie (localStorage).
 
 /* ---------- stałe ---------- */
-const FREE_RECIPES = 10;      // limit własnych przepisów w wersji darmowej
+const FREE_RECIPES = 1;       // limit własnych przepisów w wersji darmowej
+const PREMIUM_RECIPES = 20;   // limit własnych przepisów w Premium
 const FREE_WEEKS = 2;         // darmowy plan: bieżący i następny tydzień
 const DOW = ['niedz', 'pon', 'wt', 'śr', 'czw', 'pt', 'sob'];
 const DOW_FULL = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
@@ -50,7 +51,7 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch { S = null; }
 if (!S) S = defaults();
 // Przykładowe przepisy: dokładamy nowe z kolejnych wersji, ale nie przywracamy tych, które użytkownik usunął.
-const SAMPLES_V = 2;
+const SAMPLES_V = 3;
 if ((S.samplesV || 0) < SAMPLES_V) {
   const known = new Set(S.knownSamples || []);
   SAMPLES.forEach(r => { if (!known.has(r.id) && !S.recipes[r.id]) S.recipes[r.id] = { ...r, sample: true }; known.add(r.id); });
@@ -101,8 +102,10 @@ function recipeTotal(r) { return r.items.reduce((acc, [pid, g]) => addN(acc, pro
 const perPortion = r => scaleN(recipeTotal(r), 1 / Math.max(1, r.portions || 1));
 const norm = k => { const x = MICRO.find(m => m[0] === k); return set().sex === 'f' ? x[4] : x[3]; };
 // Gotowe przepisy oznaczone jako Premium: darmowy użytkownik widzi nazwę i kalorie, ale nie otworzy ani nie zaplanuje.
-const PREMIUM_SAMPLES = new Set(['s7', 's9', 's10', 's11', 's14', 's15', 's16', 's17', 's18', 's19', 's20', 's21', 's22', 's23', 's24', 's25', 's27']);
-const isLocked = r => !!r && r.sample && PREMIUM_SAMPLES.has(r.id) && !isPremium();
+const FREE_SAMPLES = new Set(['s1', 's2', 's3', 's4', 's5', 's6', 's8', 's12', 's13', 's26', 's28', 's29', 's30', 's34', 's35']);
+const PREMIUM_SAMPLES_N = SAMPLES.filter(r => !FREE_SAMPLES.has(r.id)).length;
+const isLocked = r => !!r && r.sample && !FREE_SAMPLES.has(r.id) && !isPremium();
+const ownLimit = () => isPremium() ? PREMIUM_RECIPES : FREE_RECIPES;
 const ownRecipes = () => Object.values(S.recipes).filter(r => !r.sample);
 
 /* ---------- plan ---------- */
@@ -402,7 +405,7 @@ function viewRecipes() {
   const list = Object.values(S.recipes).sort((a, b) => isLocked(a) - isLocked(b) || a.name.localeCompare(b.name, 'pl'));
   const locked = list.filter(isLocked).length;
   let h = `<header class="top"><div><div class="eyebrow">Przepisy</div><h1>Twoje dania</h1></div><a class="btn" href="#przepis-edycja/new">${I.plus} Nowy</a></header>`;
-  if (!isPremium()) h += `<p class="small muted" style="margin:-4px 4px 12px">Własne przepisy: ${own} z ${FREE_RECIPES} w wersji darmowej. Przykładowe się nie liczą.</p>`;
+  h += `<p class="small muted" style="margin:-4px 4px 12px">Twoje własne przepisy: ${own} z ${ownLimit()}${isPremium() ? '' : ' (w Premium do ' + PREMIUM_RECIPES + ')'}. Gotowe przepisy się nie liczą.</p>`;
   if (locked) h += `<div style="margin-bottom:12px">${premiumTeaser(`${locked} ${plural(locked, 'przepis', 'przepisy', 'przepisów')} w Premium`, 'Odblokuj całą bazę gotowych dań z wyliczonymi wartościami')}</div>`;
   h += `<div class="stack">${list.map(r => { const n = perPortion(r); return isLocked(r) ? `<a class="card row lockedcard" href="#premium"><div class="grow"><b class="nm">${esc(r.name)}</b><div class="tiny">${r0(n.kcal)} kcal / porcja · Premium</div></div><span class="lk">${I.lock}</span></a>` : `<a class="card row" href="#przepis/${r.id}"><div class="grow"><b class="nm">${esc(r.name)}</b><div class="tiny">${r0(n.kcal)} kcal · ${r0(n.b)} g białka / porcja · ${r.portions} ${plural(r.portions, 'porcja', 'porcje', 'porcji')}${r.sample ? ' · przykład' : ''}</div></div>${I.chev}</a>`; }).join('')}</div>`;
   view.innerHTML = h;
@@ -434,7 +437,11 @@ let draft = null;
 function viewEditor(id) {
   if (!draft || draft._for !== id) {
     if (id === 'new') {
-      if (!isPremium() && ownRecipes().length >= FREE_RECIPES) { location.hash = '#premium'; toast(`Wersja darmowa: do ${FREE_RECIPES} własnych przepisów`); return; }
+      if (ownRecipes().length >= ownLimit()) {
+        if (isPremium()) { location.replace('#przepisy'); toast(`Limit ${PREMIUM_RECIPES} własnych przepisów. Usuń któryś, aby dodać nowy`); }
+        else { location.replace('#premium'); toast('W wersji darmowej możesz dodać 1 własny przepis'); }
+        return;
+      }
       draft = { _for: id, id: uid(), name: '', portions: 2, tag: '', items: [], steps: '', q: '' };
     } else {
       const r = recipe(id); if (!r || isLocked(r)) { location.hash = '#przepisy'; return; }
@@ -639,7 +646,7 @@ const Billing = {
   },
 };
 function viewPremium() {
-  const perks = [['🧪', 'Witaminy i minerały', '16 mikroskładników w każdym przepisie i dniu, z ostrzeżeniem o niedoborach'], ['📖', 'Cała baza przepisów', `${PREMIUM_SAMPLES.size} dodatkowych gotowych dań i bez limitu własnych (za darmo: ${FREE_RECIPES})`], ['🏪', 'Kilka sklepów', 'Lista zakupów podzielona na Twoje sklepy'], ['📅', 'Plan na dłużej', 'Planuj dowolną liczbę tygodni do przodu'], ['📈', 'Pomiary', 'Waga i wykres postępów']];
+  const perks = [['🧪', 'Witaminy i minerały', '16 mikroskładników w każdym przepisie i dniu, z ostrzeżeniem o niedoborach'], ['📖', 'Cała baza przepisów', `${PREMIUM_SAMPLES_N} dodatkowych gotowych dań z wyliczonymi wartościami`], ['✍️', `Do ${PREMIUM_RECIPES} własnych przepisów`, `W wersji darmowej: ${FREE_RECIPES}`], ['🏪', 'Kilka sklepów', 'Lista zakupów podzielona na Twoje sklepy'], ['📅', 'Plan na dłużej', 'Planuj dowolną liczbę tygodni do przodu'], ['📈', 'Pomiary', 'Waga i wykres postępów']];
   let h = backLink('#wiecej', 'Profil') + `<div class="premium-hero"><div class="big-emoji">⭐</div><h1>Jadłoplan Premium</h1><p class="muted">Wszystko, czego potrzebujesz, żeby trzymać dietę bez liczenia na kartce.</p></div>`;
   h += `<div class="card stack">${perks.map(p => `<div class="row"><div class="emo">${p[0]}</div><div class="grow"><b>${p[1]}</b><div class="small muted">${p[2]}</div></div></div>`).join('')}</div>`;
   if (isPremium()) h += `<div class="card tint" style="margin-top:14px"><b>Premium jest aktywne.</b></div><button class="btn ghost block" id="off" style="margin-top:10px">Wyłącz Premium (tryb testowy)</button>`;

@@ -149,3 +149,132 @@ P('przyprawy', 'Przyprawy (sól, pieprz, zioła)', 'dodatki', 0, 0, 0, 0, 0, '',
 P('bialko', 'Odżywka białkowa', 'inne', 400, 75, 6, 10, 0, 'Ca 400 Mg 60 K 500', ['miarka', 30]);
 P('czekolada', 'Gorzka czekolada 70%', 'inne', 598, 7.8, 42.6, 45.9, 10.9, 'Ca 73 Mg 228 K 715 Fe 11.9 Zn 3.3 Se 7', ['kostka', 5]);
 P('cukier', 'Cukier', 'inne', 400, 0, 0, 100, 0, '', ['łyżeczka', 5], true);
+
+// ===== Rozszerzenie bazy (v2) =====
+// Mięso i ryby
+P('kurczakcaly', 'Kurczak, podudzie ze skórą', 'mieso', 172, 18, 11, 0, 0, 'A 30 D .2 E .3 B2 .2 B3 5 B6 .3 B12 .4 Ca 10 Mg 20 K 230 Fe .9 Zn 2 Se 20');
+P('watrobka', 'Wątróbka drobiowa', 'mieso', 119, 16.9, 4.8, .7, 0, 'A 3300 C 18 D .2 E .7 B1 .3 B2 1.8 B3 9.7 B6 .85 B9 588 B12 16.6 Ca 8 Mg 19 K 230 Fe 9 Zn 2.7 Se 55');
+P('indykmiel', 'Mięso mielone z indyka', 'mieso', 150, 19, 8, 0, 0, 'D .3 E .2 B2 .2 B3 6 B6 .5 B9 7 B12 1.2 Ca 20 Mg 22 K 280 Fe 1.1 Zn 2.5 Se 22');
+P('wieprzmiel', 'Mięso mielone wieprzowe', 'mieso', 263, 17, 21, 0, 0, 'D .6 E .2 B1 .7 B2 .2 B3 4 B6 .3 B12 .7 Ca 14 Mg 19 K 290 Fe .9 Zn 2.2 Se 18');
+P('poledwica', 'Polędwica wołowa', 'mieso', 143, 21.4, 6.4, 0, 0, 'D .1 E .3 B2 .2 B3 6 B6 .6 B9 7 B12 2.6 Ca 6 Mg 24 K 340 Fe 2.3 Zn 4 Se 25');
+P('lopatka', 'Łopatka wieprzowa', 'mieso', 196, 17, 14, 0, 0, 'D .5 B1 .7 B2 .25 B3 4.5 B6 .4 B12 .8 Ca 10 Mg 20 K 310 Fe 1.2 Zn 3.5 Se 30');
+P('boczek', 'Boczek wędzony', 'mieso', 420, 13, 41, 0, 0, 'D .4 B1 .4 B3 3.6 B12 .6 Ca 6 Mg 12 K 220 Fe .6 Zn 1.5 Se 14', ['plaster', 15]);
+P('parowki', 'Parówki z szynki', 'mieso', 230, 13, 19, 2, 0, 'B1 .2 B3 3 B12 .8 Ca 15 Mg 14 K 200 Fe 1 Zn 1.6 Se 12', ['szt.', 35]);
+P('poledwicasop', 'Polędwica sopocka (wędlina)', 'mieso', 120, 19, 4, 1.5, 0, 'B1 .6 B3 5 B6 .3 B12 .5 Ca 8 Mg 20 K 320 Fe .9 Zn 1.8 Se 20', ['plaster', 15]);
+P('mintaj', 'Mintaj, filet', 'mieso', 72, 15.5, .9, 0, 0, 'D 1 E .4 B3 1.4 B6 .1 B9 4 B12 3.6 Ca 15 Mg 50 K 300 Fe .2 Zn .5 Se 22');
+P('pstrag', 'Pstrąg, filet', 'mieso', 141, 20, 6.2, 0, 0, 'A 50 D 15 E 2.2 B3 5.4 B6 .4 B12 4.5 Ca 40 Mg 30 K 420 Fe .3 Zn .5 Se 13');
+P('sledz', 'Śledź w oleju (filety)', 'mieso', 250, 15, 21, 0, 0, 'A 30 D 14 E 1.5 B3 3 B12 8 Ca 60 Mg 30 K 260 Fe 1 Zn .6 Se 35');
+P('lososwedz', 'Łosoś wędzony', 'mieso', 117, 18.3, 4.3, 0, 0, 'A 26 D 17 E 1.3 B3 4.7 B6 .3 B12 3.3 Ca 11 Mg 18 K 175 Fe .9 Zn .3 Se 38', ['opak.', 100]);
+P('sardynki', 'Sardynki w oleju', 'mieso', 208, 24.6, 11.5, 0, 0, 'A 32 D 4.8 E 2 B3 5.2 B12 8.9 Ca 382 Mg 39 K 397 Fe 2.9 Zn 1.3 Se 53', ['puszka', 90]);
+
+// Nabiał
+P('mlekoroslinne', 'Napój owsiany', 'nabial', 45, .5, 1.5, 7, .8, 'D .75 B2 .2 B12 .4 Ca 120 K 40', ['l', 1000]);
+P('mleko32', 'Mleko 3,2%', 'nabial', 61, 3.2, 3.2, 4.8, 0, 'A 46 D .1 B2 .17 B12 .45 Ca 113 Mg 10 K 132 Zn .4 Se 2', ['l', 1000]);
+P('kefir', 'Kefir', 'nabial', 51, 3.4, 2, 4.7, 0, 'A 20 B2 .17 B12 .3 Ca 120 Mg 12 K 150 Zn .4', ['butelka', 400]);
+P('maslanka', 'Maślanka', 'nabial', 40, 3.3, .8, 4.8, 0, 'B2 .15 B12 .2 Ca 116 Mg 11 K 150 Zn .4', ['butelka', 500]);
+P('jogurtpitny', 'Jogurt proteinowy pitny', 'nabial', 60, 8, .3, 6.5, 0, 'B2 .2 B12 .4 Ca 150 Mg 12 K 180', ['butelka', 350]);
+P('serekhom', 'Serek homogenizowany naturalny', 'nabial', 110, 12, 5, 3.5, 0, 'A 50 B2 .2 B12 .4 Ca 90 K 120', ['kubek', 150]);
+P('serekprot', 'Serek proteinowy (pudding)', 'nabial', 75, 10, 1.5, 5, 0, 'B2 .2 B12 .4 Ca 100 K 140', ['kubek', 200]);
+P('mozzarellapel', 'Mozzarella', 'nabial', 254, 18, 20, 1, 0, 'A 180 B2 .3 B12 .7 Ca 505 Mg 20 K 76 Zn 2.9 Se 17', ['kulka', 125]);
+P('parmezan', 'Parmezan', 'nabial', 392, 35.8, 25.8, 3.2, 0, 'A 207 D .5 B2 .3 B12 1.2 Ca 1184 Mg 44 K 92 Zn 2.8 Se 22', ['łyżka', 5]);
+P('twarogtl', 'Twaróg tłusty', 'nabial', 175, 15.7, 10, 3.5, 0, 'A 80 B2 .2 B12 .5 Ca 90 Mg 10 K 120 Se 10', ['kostka', 250]);
+P('halloumi', 'Ser halloumi', 'nabial', 321, 21, 26, 2, 0, 'A 200 B12 1 Ca 700 Mg 30 K 80 Zn 3', ['opak.', 200]);
+P('ricotta', 'Ricotta', 'nabial', 174, 11, 13, 3, 0, 'A 120 B2 .2 B12 .3 Ca 207 Mg 11 K 105 Zn 1.2 Se 14', ['opak.', 250]);
+P('smietanka', 'Śmietanka 30%', 'nabial', 292, 2.2, 30, 3, 0, 'A 350 E .8 B2 .13 Ca 70 K 95', ['karton', 200]);
+P('jajkoprzep', 'Białko jaja', 'nabial', 52, 10.9, .2, .7, 0, 'B2 .44 Ca 7 Mg 11 K 163 Se 20', ['szt.', 33]);
+
+// Warzywa
+P('kapustapek', 'Kapusta pekińska', 'warzywa', 16, 1.2, .2, 3.2, 1.2, 'A 16 C 27 B9 79 Ca 77 Mg 13 K 238', ['szt.', 800]);
+P('rzodkiewka', 'Rzodkiewka', 'warzywa', 16, .7, .1, 3.4, 1.6, 'C 15 B9 25 Ca 25 Mg 10 K 233', ['pęczek', 150]);
+P('por', 'Por', 'warzywa', 61, 1.5, .3, 14, 1.8, 'A 83 C 12 E .9 B6 .2 B9 64 Ca 59 Mg 28 K 180 Fe 2.1', ['szt.', 200]);
+P('burak', 'Burak', 'warzywa', 43, 1.6, .2, 9.6, 2.8, 'C 5 B9 109 Ca 16 Mg 23 K 325 Fe .8', ['szt.', 150]);
+P('dyniapiz', 'Dynia (miąższ)', 'warzywa', 26, 1, .1, 6.5, .5, 'A 426 C 9 E 1.1 B9 16 Ca 21 Mg 12 K 340', ['kg', 1000]);
+P('baklazan', 'Bakłażan', 'warzywa', 25, 1, .2, 5.9, 3, 'C 2 B9 22 Ca 9 Mg 14 K 229', ['szt.', 300]);
+P('fasolkaszp', 'Fasolka szparagowa', 'warzywa', 31, 1.8, .2, 7, 2.7, 'A 35 C 12 B9 33 Ca 37 Mg 25 K 211 Fe 1', ['opak.', 450]);
+P('kalarepa', 'Kalarepa', 'warzywa', 27, 1.7, .1, 6.2, 3.6, 'C 62 B9 16 Ca 24 Mg 19 K 350', ['szt.', 250]);
+P('rukola', 'Rukola', 'warzywa', 25, 2.6, .7, 3.7, 1.6, 'A 119 C 15 B9 97 Ca 160 Mg 47 K 369 Fe 1.5', ['opak.', 100]);
+P('roszponka', 'Roszponka', 'warzywa', 21, 2, .4, 3.6, 1.5, 'A 355 C 38 B9 14 Ca 38 Mg 13 K 459 Fe 2.2', ['opak.', 100]);
+P('salatalod', 'Sałata lodowa', 'warzywa', 14, .9, .1, 3, 1.2, 'A 25 C 3 B9 29 Ca 18 Mg 7 K 141', ['szt.', 500]);
+P('pomkoktajl', 'Pomidorki koktajlowe', 'warzywa', 18, .9, .2, 3.9, 1.2, 'A 42 C 14 E .5 B9 15 Ca 10 Mg 11 K 237', ['opak.', 250]);
+P('paprykazol', 'Papryka żółta', 'warzywa', 27, 1, .2, 6.3, .9, 'A 10 C 184 B6 .2 B9 26 Ca 11 Mg 12 K 212', ['szt.', 150]);
+P('chili', 'Papryczka chili', 'warzywa', 40, 1.9, .4, 8.8, 1.5, 'A 48 C 144 B6 .5 Ca 14 Mg 23 K 322', ['szt.', 15]);
+P('imbir', 'Imbir świeży', 'warzywa', 80, 1.8, .8, 17.8, 2, 'C 5 B6 .2 Ca 16 Mg 43 K 415', ['kawałek', 10]);
+P('pietruszka', 'Natka pietruszki', 'warzywa', 36, 3, .8, 6.3, 3.3, 'A 421 C 133 B9 152 Ca 138 Mg 50 K 554 Fe 6.2', ['pęczek', 30]);
+P('koperek', 'Koperek', 'warzywa', 43, 3.5, 1.1, 7, 2.1, 'A 386 C 85 B9 150 Ca 208 Mg 55 K 738 Fe 6.6', ['pęczek', 30]);
+P('szczypior', 'Szczypiorek', 'warzywa', 30, 3.3, .7, 4.4, 2.5, 'A 218 C 58 B9 105 Ca 92 Mg 42 K 296 Fe 1.6', ['pęczek', 30]);
+P('kukurydzakol', 'Kukurydza (kolba)', 'warzywa', 86, 3.3, 1.4, 19, 2.7, 'A 9 C 7 B3 1.8 B9 42 Mg 37 K 270 Fe .5 Zn .5', ['szt.', 200]);
+P('gruszka', 'Gruszka', 'warzywa', 57, .4, .1, 15, 3.1, 'C 4 Ca 9 Mg 7 K 116', ['szt.', 170]);
+P('kiwi', 'Kiwi', 'warzywa', 61, 1.1, .5, 14.7, 3, 'C 93 E 1.5 B9 25 Ca 34 Mg 17 K 312', ['szt.', 75]);
+P('mandarynka', 'Mandarynka', 'warzywa', 53, .8, .3, 13.3, 1.8, 'A 34 C 27 B9 16 Ca 37 Mg 12 K 166', ['szt.', 80]);
+P('winogrona', 'Winogrona', 'warzywa', 69, .7, .2, 18, .9, 'C 3 B6 .1 Ca 10 Mg 7 K 191', ['kiść', 200]);
+P('maliny', 'Maliny', 'warzywa', 52, 1.2, .7, 12, 6.5, 'C 26 E .9 B9 21 Ca 25 Mg 22 K 151 Fe .7', ['opak.', 125]);
+P('mango', 'Mango', 'warzywa', 60, .8, .4, 15, 1.6, 'A 54 C 36 E .9 B9 43 Ca 11 Mg 10 K 168', ['szt.', 300]);
+P('ananas', 'Ananas', 'warzywa', 50, .5, .1, 13, 1.4, 'C 48 B6 .1 Ca 13 Mg 12 K 109', ['szt.', 900]);
+P('arbuz', 'Arbuz', 'warzywa', 30, .6, .2, 7.6, .4, 'A 28 C 8 Ca 7 Mg 10 K 112', ['plaster', 300]);
+P('sliwki', 'Śliwki', 'warzywa', 46, .7, .3, 11.4, 1.4, 'A 17 C 9.5 E .3 Ca 6 Mg 7 K 157');
+P('grejpfrut', 'Grejpfrut', 'warzywa', 42, .8, .1, 10.7, 1.6, 'A 58 C 31 B9 13 Ca 22 Mg 9 K 135', ['szt.', 300]);
+P('limonka', 'Limonka', 'warzywa', 30, .7, .2, 10.5, 2.8, 'C 29 Ca 33 Mg 6 K 102', ['szt.', 70]);
+
+// Pieczywo, kasze, makarony
+P('kuskus', 'Kuskus', 'zboza', 376, 12.8, .6, 77, 5, 'B1 .2 B3 3.5 B6 .1 B9 20 Ca 24 Mg 44 K 166 Fe 1.1 Zn .8 Se 60', null, true);
+P('komosa', 'Komosa ryżowa (quinoa)', 'zboza', 368, 14, 6, 64, 7, 'E 2.4 B1 .4 B2 .3 B6 .5 B9 184 Ca 47 Mg 197 K 563 Fe 4.6 Zn 3.1 Se 8.5', null, true);
+P('jeczmienna', 'Kasza jęczmienna (pęczak)', 'zboza', 352, 9.9, 1.2, 77.7, 15.6, 'B1 .2 B3 4.6 B6 .3 B9 23 Ca 29 Mg 79 K 280 Fe 2.5 Zn 2.1 Se 38', null, true);
+P('ryzbasmati', 'Ryż basmati', 'zboza', 350, 7.5, .6, 78, 1.5, 'B1 .1 B3 2 B6 .2 Ca 10 Mg 25 K 100 Fe .8 Zn 1.2 Se 15', null, true);
+P('ryzbial', 'Ryż do risotto (arborio)', 'zboza', 350, 7, .6, 79, 1.3, 'B3 1.6 Ca 9 Mg 25 K 90 Fe .8 Zn 1 Se 15', null, true);
+P('gnocchi', 'Kopytka / gnocchi', 'zboza', 150, 3.5, .3, 33, 1.8, 'C 3 B6 .1 Ca 10 Mg 15 K 200 Fe .5', ['opak.', 500]);
+P('pierogi', 'Pierogi ruskie (mrożone)', 'mrozonki', 210, 6.5, 6, 32, 2, 'B1 .1 B12 .2 Ca 40 Mg 18 K 200 Fe .8', ['opak.', 450]);
+P('chlebsw', 'Chleb pełnoziarnisty ze słonecznikiem', 'zboza', 250, 8.5, 6.5, 38, 7.5, 'E 2 B1 .3 B9 40 Ca 40 Mg 70 K 280 Fe 2.5 Zn 1.8 Se 15', ['kromka', 40]);
+P('bulka', 'Bułka pszenna', 'zboza', 280, 9, 3, 54, 2.5, 'B1 .3 B3 3 B9 50 Ca 60 Mg 25 K 120 Fe 2.5 Se 20', ['szt.', 60]);
+P('wafle', 'Wafle ryżowe', 'zboza', 387, 8, 2.8, 81, 4.2, 'B3 7.8 B6 .2 Ca 11 Mg 131 K 290 Fe .9 Zn 3 Se 22', ['szt.', 9]);
+P('musli', 'Musli bez cukru', 'zboza', 360, 10, 7, 61, 8, 'E 2 B1 .4 B9 40 Ca 50 Mg 110 K 400 Fe 3 Zn 2.2', null);
+P('platkikuk', 'Płatki kukurydziane', 'zboza', 357, 7.5, .4, 84, 3, 'B1 1.2 B2 1.4 B3 16 B6 1.6 B9 200 B12 2.5 Ca 5 Mg 15 K 100 Fe 8 Zn .3', null);
+P('makaronryz', 'Makaron ryżowy', 'zboza', 364, 6, .6, 80, 1.6, 'B3 .2 Ca 18 Mg 12 K 30 Fe .7', null, true);
+P('makape', 'Mąka pełnoziarnista', 'zboza', 340, 13, 2.5, 61, 10.7, 'E .7 B1 .5 B3 5 B6 .4 B9 44 Ca 34 Mg 137 K 363 Fe 3.6 Zn 2.6 Se 62', null, true);
+
+// Puszki, słoiki, strączki
+P('soczewica', 'Soczewica czerwona (sucha)', 'puszki', 358, 24, 2.2, 59, 11, 'B1 .5 B6 .4 B9 204 Ca 48 Mg 59 K 578 Fe 7.4 Zn 3.6 Se 8', null, true);
+P('fasolabiala', 'Fasola biała konserwowa', 'puszki', 95, 6.5, .4, 16, 6.3, 'B9 81 Ca 70 Mg 50 K 380 Fe 2.2 Zn .8', ['puszka', 240]);
+P('pomsuszone', 'Pomidory suszone w oleju', 'puszki', 213, 5, 14, 23, 5.8, 'A 63 C 101 E .5 B3 3.6 Ca 47 Mg 81 K 1565 Fe 2.7', ['słoik', 280]);
+P('oliwki', 'Oliwki zielone', 'puszki', 145, 1, 15, 3.8, 3.3, 'A 20 E 3.8 Ca 52 Mg 11 K 42 Fe .5', ['słoik', 150]);
+P('pieczarkimar', 'Pieczarki marynowane', 'puszki', 25, 1.9, .3, 4, 2.4, 'B2 .2 B3 1.6 K 130 Se 4', ['słoik', 280]);
+P('mlkokos', 'Mleczko kokosowe', 'puszki', 197, 2, 21, 2.8, 0, 'C 1 Ca 18 Mg 46 K 220 Fe 3.3 Zn .6', ['puszka', 400]);
+P('ananaspusz', 'Ananas z puszki', 'puszki', 60, .4, .1, 15.6, .8, 'C 7 Ca 13 Mg 16 K 104', ['puszka', 340]);
+P('dzem', 'Dżem niskosłodzony', 'dodatki', 150, .4, .1, 37, 1, 'C 5 K 70', ['łyżeczka', 12]);
+
+// Mrożonki
+P('szpinakmr', 'Szpinak mrożony', 'mrozonki', 29, 3.6, .6, 4.2, 3.7, 'A 600 C 2 E 2 B9 145 Ca 129 Mg 75 K 346 Fe 1.9', ['opak.', 450]);
+P('fasolkamr', 'Fasolka szparagowa mrożona', 'mrozonki', 33, 1.8, .2, 7.5, 3, 'A 30 C 9 B9 30 Ca 40 Mg 20 K 160', ['opak.', 450]);
+P('groszekmr', 'Groszek zielony mrożony', 'mrozonki', 77, 5.2, .3, 13.6, 4.5, 'A 100 C 18 B1 .3 B9 60 Ca 22 Mg 22 K 110 Fe 1.5 Zn .7', ['opak.', 450]);
+P('frytki', 'Frytki do piekarnika', 'mrozonki', 150, 2.5, 4.5, 24, 2.3, 'C 10 B6 .2 K 400 Fe .6', ['opak.', 750]);
+P('warzywapat', 'Warzywa na patelnię', 'mrozonki', 55, 2.5, 1.5, 8, 2.5, 'A 150 C 15 B9 30 Ca 30 Mg 15 K 200', ['opak.', 450]);
+
+// Tłuszcze, orzechy, nasiona
+P('nerkowce', 'Orzechy nerkowca', 'tluszcze', 553, 18, 44, 30, 3.3, 'E .9 B1 .4 B6 .4 B9 25 Ca 37 Mg 292 K 660 Fe 6.7 Zn 5.8 Se 20', ['garść', 30]);
+P('laskowe', 'Orzechy laskowe', 'tluszcze', 628, 15, 61, 17, 9.7, 'E 15 B1 .6 B6 .6 B9 113 Ca 114 Mg 163 K 680 Fe 4.7 Zn 2.5', ['garść', 30]);
+P('arachidowe', 'Orzeszki ziemne niesolone', 'tluszcze', 567, 25.8, 49, 16, 8.5, 'E 8.3 B1 .6 B3 12 B6 .3 B9 240 Ca 92 Mg 168 K 705 Fe 4.6 Zn 3.3 Se 7', ['garść', 30]);
+P('slonecznik', 'Pestki słonecznika', 'tluszcze', 584, 20.8, 51, 20, 8.6, 'E 35 B1 1.5 B3 8.3 B6 1.3 B9 227 Ca 78 Mg 325 K 645 Fe 5.3 Zn 5 Se 53', ['łyżka', 10]);
+P('chia', 'Nasiona chia', 'tluszcze', 486, 16.5, 30.7, 42, 34, 'E .5 B1 .6 B3 8.8 B9 49 Ca 631 Mg 335 K 407 Fe 7.7 Zn 4.6 Se 55', ['łyżka', 12]);
+P('sezam', 'Sezam', 'tluszcze', 573, 17.7, 49.7, 23, 11.8, 'B1 .8 B6 .8 B9 97 Ca 975 Mg 351 K 468 Fe 14.6 Zn 7.8 Se 34', ['łyżka', 9]);
+P('kokosowe', 'Wiórki kokosowe', 'tluszcze', 660, 6.9, 64.5, 23.7, 16.3, 'Ca 26 Mg 90 K 543 Fe 3.3 Zn 2', ['łyżka', 6]);
+P('olejkokos', 'Olej kokosowy', 'tluszcze', 892, 0, 99, 0, 0, 'E .1', ['łyżka', 10], true);
+P('ghee', 'Masło klarowane', 'tluszcze', 876, .3, 99.5, 0, 0, 'A 840 D 1.5 E 2.8', ['łyżka', 10], true);
+
+// Sosy i dodatki
+P('pesto', 'Pesto bazyliowe', 'dodatki', 450, 5, 45, 5, 2, 'A 100 E 5 Ca 150 Mg 30 K 140 Fe 1', ['słoik', 190]);
+P('salsa', 'Sos salsa', 'dodatki', 36, 1.5, .2, 7, 1.9, 'A 20 C 4 Ca 30 Mg 15 K 275', ['słoik', 300]);
+P('sriracha', 'Sos chili / sriracha', 'dodatki', 93, 1.9, .9, 19, 2.2, 'A 100 C 27 K 320', ['łyżeczka', 5], true);
+P('ocet', 'Ocet balsamiczny', 'dodatki', 88, .5, 0, 17, 0, 'Ca 27 Mg 12 K 112', ['łyżka', 15], true);
+P('tahini', 'Pasta tahini', 'dodatki', 595, 17, 54, 21, 9.3, 'B1 1.2 B9 98 Ca 426 Mg 95 K 414 Fe 8.9 Zn 4.6 Se 34', ['łyżka', 15]);
+P('syropklon', 'Syrop klonowy', 'dodatki', 260, 0, .1, 67, 0, 'B2 1.3 Ca 102 Mg 21 K 212 Zn 1.5', ['łyżka', 20], true);
+P('kakao', 'Kakao naturalne', 'dodatki', 228, 19.6, 13.7, 58, 37, 'Ca 128 Mg 499 K 1524 Fe 13.9 Zn 6.8 Se 14', ['łyżeczka', 5], true);
+P('bulion', 'Bulion warzywny (kostka)', 'dodatki', 250, 10, 15, 20, 1, 'K 400', ['kostka', 10], true);
+P('chrzan', 'Chrzan tarty', 'dodatki', 48, 1.2, .7, 11, 3.3, 'C 25 Ca 56 Mg 27 K 246', ['łyżeczka', 10], true);
+
+// Inne
+P('batonprot', 'Baton proteinowy', 'inne', 360, 33, 12, 35, 8, 'Ca 300 Mg 60 K 200', ['szt.', 55]);
+P('tofu', 'Tofu naturalne', 'inne', 144, 15.8, 8.7, 2.8, 2.3, 'B1 .2 B9 29 Ca 683 Mg 58 K 237 Fe 2.7 Zn 1.6 Se 17', ['kostka', 180]);
+P('tempeh', 'Tempeh', 'inne', 192, 20, 10.8, 7.6, 5, 'B2 .4 B3 2.6 B6 .2 B9 24 Ca 111 Mg 81 K 412 Fe 2.7 Zn 1.1', ['kostka', 200]);
+P('daktyle', 'Daktyle suszone', 'inne', 282, 2.5, .4, 75, 8, 'B6 .2 Ca 39 Mg 43 K 656 Fe 1', ['szt.', 8]);
+P('rodzynki', 'Rodzynki', 'inne', 299, 3.1, .5, 79, 3.7, 'B6 .2 Ca 50 Mg 32 K 749 Fe 1.9', ['garść', 30]);
+P('morele', 'Morele suszone', 'inne', 241, 3.4, .5, 63, 7.3, 'A 180 E 4.3 Ca 55 Mg 32 K 1162 Fe 2.7', ['szt.', 8]);
+P('popcorn', 'Popcorn (ziarno)', 'inne', 387, 13, 4.5, 78, 14.5, 'B3 2.3 Mg 144 K 329 Fe 3.2 Zn 3.1 Se 8', null);
