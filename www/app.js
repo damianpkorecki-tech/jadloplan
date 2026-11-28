@@ -100,6 +100,9 @@ const recipe = id => S.recipes[id];
 function recipeTotal(r) { return r.items.reduce((acc, [pid, g]) => addN(acc, product(pid), g), emptyN()); }
 const perPortion = r => scaleN(recipeTotal(r), 1 / Math.max(1, r.portions || 1));
 const norm = k => { const x = MICRO.find(m => m[0] === k); return set().sex === 'f' ? x[4] : x[3]; };
+// Gotowe przepisy oznaczone jako Premium: darmowy użytkownik widzi nazwę i kalorie, ale nie otworzy ani nie zaplanuje.
+const PREMIUM_SAMPLES = new Set(['s7', 's9', 's10', 's11', 's14', 's15', 's16', 's17', 's18', 's19', 's20', 's21', 's22', 's23', 's24', 's25', 's27']);
+const isLocked = r => !!r && r.sample && PREMIUM_SAMPLES.has(r.id) && !isPremium();
 const ownRecipes = () => Object.values(S.recipes).filter(r => !r.sample);
 
 /* ---------- plan ---------- */
@@ -245,12 +248,12 @@ function renderSheet() {
   const d = parseKey(sheet.k);
   const q = sheet.q.toLowerCase();
   const list = Object.values(S.recipes).filter(r => !q || r.name.toLowerCase().includes(q))
-    .sort((a, b) => (a.tag === meals()[sheet.i] ? -1 : 0) - (b.tag === meals()[sheet.i] ? -1 : 0) || a.name.localeCompare(b.name, 'pl'));
+    .sort((a, b) => isLocked(a) - isLocked(b) || (a.tag === meals()[sheet.i] ? -1 : 0) - (b.tag === meals()[sheet.i] ? -1 : 0) || a.name.localeCompare(b.name, 'pl'));
   el.innerHTML = `<div class="backdrop" data-act="close"></div>
   <div class="sheet" role="dialog" aria-label="Wybierz danie">
     <div class="row between"><div><div class="tiny">${esc(dayLabel(d))}</div><h2>${esc(meals()[sheet.i])}</h2></div><button class="iconbtn" data-act="close" aria-label="Zamknij">${I.x}</button></div>
     <input id="pq" placeholder="Szukaj przepisu…" value="${esc(sheet.q)}" style="margin-top:12px">
-    <div class="picklist">${list.map(r => { const n = perPortion(r); return `<button class="pick ${sheet.r === r.id ? 'on' : ''}" data-pick="${r.id}"><span class="grow"><b>${esc(r.name)}</b><span class="tiny">${r0(n.kcal)} kcal · ${r0(n.b)} g białka / porcja</span></span>${sheet.r === r.id ? '<span class="pill ok">wybrane</span>' : ''}</button>`; }).join('') || '<div class="empty small">Brak przepisów. <a href="#przepis-edycja/new">Dodaj pierwszy</a></div>'}</div>
+    <div class="picklist">${list.map(r => { const n = perPortion(r); return isLocked(r) ? `<a class="pick locked" href="#premium"><span class="grow"><b>${esc(r.name)}</b><span class="tiny">${r0(n.kcal)} kcal · przepis Premium</span></span><span class="lk">${I.lock}</span></a>` : `<button class="pick ${sheet.r === r.id ? 'on' : ''}" data-pick="${r.id}"><span class="grow"><b>${esc(r.name)}</b><span class="tiny">${r0(n.kcal)} kcal · ${r0(n.b)} g białka / porcja</span></span>${sheet.r === r.id ? '<span class="pill ok">wybrane</span>' : ''}</button>`; }).join('') || '<div class="empty small">Brak przepisów. <a href="#przepis-edycja/new">Dodaj pierwszy</a></div>'}</div>
     <div class="row between" style="margin-top:12px">
       <div><b>Na ile dni?</b><div class="tiny">${isCookDay(d) ? 'Dzień gotowania: porcje wypełnią kolejne dni' : 'To samo danie w kolejnych dniach'}</div></div>
       <div class="stepper"><button class="iconbtn" data-act="minus" aria-label="Mniej">−</button><b>${sheet.days}</b><button class="iconbtn" data-act="plus" aria-label="Więcej">+</button></div>
@@ -396,15 +399,18 @@ function viewShop(k) {
 /* ---------- widok: Przepisy ---------- */
 function viewRecipes() {
   const own = ownRecipes().length;
-  const list = Object.values(S.recipes).sort((a, b) => a.name.localeCompare(b.name, 'pl'));
+  const list = Object.values(S.recipes).sort((a, b) => isLocked(a) - isLocked(b) || a.name.localeCompare(b.name, 'pl'));
+  const locked = list.filter(isLocked).length;
   let h = `<header class="top"><div><div class="eyebrow">Przepisy</div><h1>Twoje dania</h1></div><a class="btn" href="#przepis-edycja/new">${I.plus} Nowy</a></header>`;
   if (!isPremium()) h += `<p class="small muted" style="margin:-4px 4px 12px">Własne przepisy: ${own} z ${FREE_RECIPES} w wersji darmowej. Przykładowe się nie liczą.</p>`;
-  h += `<div class="stack">${list.map(r => { const n = perPortion(r); return `<a class="card row" href="#przepis/${r.id}"><div class="grow"><b class="nm">${esc(r.name)}</b><div class="tiny">${r0(n.kcal)} kcal · ${r0(n.b)} g białka / porcja · ${r.portions} ${plural(r.portions, 'porcja', 'porcje', 'porcji')}${r.sample ? ' · przykład' : ''}</div></div>${I.chev}</a>`; }).join('')}</div>`;
+  if (locked) h += `<div style="margin-bottom:12px">${premiumTeaser(`${locked} ${plural(locked, 'przepis', 'przepisy', 'przepisów')} w Premium`, 'Odblokuj całą bazę gotowych dań z wyliczonymi wartościami')}</div>`;
+  h += `<div class="stack">${list.map(r => { const n = perPortion(r); return isLocked(r) ? `<a class="card row lockedcard" href="#premium"><div class="grow"><b class="nm">${esc(r.name)}</b><div class="tiny">${r0(n.kcal)} kcal / porcja · Premium</div></div><span class="lk">${I.lock}</span></a>` : `<a class="card row" href="#przepis/${r.id}"><div class="grow"><b class="nm">${esc(r.name)}</b><div class="tiny">${r0(n.kcal)} kcal · ${r0(n.b)} g białka / porcja · ${r.portions} ${plural(r.portions, 'porcja', 'porcje', 'porcji')}${r.sample ? ' · przykład' : ''}</div></div>${I.chev}</a>`; }).join('')}</div>`;
   view.innerHTML = h;
 }
 function viewRecipe(id) {
   const r = recipe(id);
   if (!r) { location.hash = '#przepisy'; return; }
+  if (isLocked(r)) { location.replace('#premium'); toast('Ten przepis jest w Premium'); return; }
   const n = perPortion(r);
   let h = backLink('#przepisy', 'Przepisy');
   h += `<h1 style="font-size:24px">${esc(r.name)}</h1><div class="recipe-meta"><span class="pill ok">${r0(n.kcal)} kcal / porcja</span><span class="pill">${r.portions} ${plural(r.portions, 'porcja', 'porcje', 'porcji')}</span>${r.tag ? `<span class="pill">${esc(r.tag)}</span>` : ''}</div>`;
@@ -431,7 +437,7 @@ function viewEditor(id) {
       if (!isPremium() && ownRecipes().length >= FREE_RECIPES) { location.hash = '#premium'; toast(`Wersja darmowa: do ${FREE_RECIPES} własnych przepisów`); return; }
       draft = { _for: id, id: uid(), name: '', portions: 2, tag: '', items: [], steps: '', q: '' };
     } else {
-      const r = recipe(id); if (!r) { location.hash = '#przepisy'; return; }
+      const r = recipe(id); if (!r || isLocked(r)) { location.hash = '#przepisy'; return; }
       draft = { _for: id, ...JSON.parse(JSON.stringify(r)), q: '' };
     }
   }
@@ -633,7 +639,7 @@ const Billing = {
   },
 };
 function viewPremium() {
-  const perks = [['🧪', 'Witaminy i minerały', '16 mikroskładników w każdym przepisie i dniu, z ostrzeżeniem o niedoborach'], ['📖', 'Bez limitu przepisów', `Wersja darmowa: ${FREE_RECIPES} własnych`], ['🏪', 'Kilka sklepów', 'Lista zakupów podzielona na Twoje sklepy'], ['📅', 'Plan na dłużej', 'Planuj dowolną liczbę tygodni do przodu'], ['📈', 'Pomiary', 'Waga i wykres postępów']];
+  const perks = [['🧪', 'Witaminy i minerały', '16 mikroskładników w każdym przepisie i dniu, z ostrzeżeniem o niedoborach'], ['📖', 'Cała baza przepisów', `${PREMIUM_SAMPLES.size} dodatkowych gotowych dań i bez limitu własnych (za darmo: ${FREE_RECIPES})`], ['🏪', 'Kilka sklepów', 'Lista zakupów podzielona na Twoje sklepy'], ['📅', 'Plan na dłużej', 'Planuj dowolną liczbę tygodni do przodu'], ['📈', 'Pomiary', 'Waga i wykres postępów']];
   let h = backLink('#wiecej', 'Profil') + `<div class="premium-hero"><div class="big-emoji">⭐</div><h1>Jadłoplan Premium</h1><p class="muted">Wszystko, czego potrzebujesz, żeby trzymać dietę bez liczenia na kartce.</p></div>`;
   h += `<div class="card stack">${perks.map(p => `<div class="row"><div class="emo">${p[0]}</div><div class="grow"><b>${p[1]}</b><div class="small muted">${p[2]}</div></div></div>`).join('')}</div>`;
   if (isPremium()) h += `<div class="card tint" style="margin-top:14px"><b>Premium jest aktywne.</b></div><button class="btn ghost block" id="off" style="margin-top:10px">Wyłącz Premium (tryb testowy)</button>`;
