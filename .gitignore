@@ -2,3 +2,7 @@ node_modules/
 android/app/build/
 *.keystore
 *.jks
+
+# klucze podpisu i ich hasła NIGDY do repo
+keystore.properties
+android/keystore.properties

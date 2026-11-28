@@ -526,6 +526,7 @@ function viewMore() {
     <a class="card row" href="#pomiary"><div class="grow"><b>Pomiary</b><div class="tiny">Waga i wykres postępów${isPremium() ? '' : ' · Premium'}</div></div>${I.chev}</a>
     <a class="card row" href="#kopia"><div class="grow"><b>Kopia danych</b><div class="tiny">Zapisz lub wczytaj przepisy i plan</div></div>${I.chev}</a>
   </div>
+  <a class="card row" href="polityka-prywatnosci.html" target="_blank" rel="noopener" style="margin-top:12px"><div class="grow"><b>Polityka prywatności</b><div class="tiny">Twoje dane zostają w telefonie</div></div>${I.chev}</a>
   <p class="tiny" style="margin:24px 6px">Wartości odżywcze są orientacyjne i pochodzą z tabel składu żywności. Aplikacja nie zastępuje porady lekarza ani dietetyka.</p>`;
   view.innerHTML = h;
 }
