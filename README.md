@@ -23,7 +23,7 @@ Wymaga Node.js i Android Studio.
 
 ## Darmowe / Premium
 Darmowe: do 10 własnych przepisów, plan na bieżący i następny tydzień, kcal i makro, lista dla 1 sklepu.
-Premium (14,99 zł/mies. lub 79,99 zł/rok, 7 dni za darmo): bez limitu przepisów, witaminy i minerały,
+Premium (9,99 zł/mies. lub 79,99 zł/rok, 7 dni za darmo): bez limitu przepisów, witaminy i minerały,
 kilka sklepów, plan na dowolnie długo, pomiary.
 
 Płatności: w przeglądarce działa tryb testowy (`Billing` w `app.js`). W wersji na Androida

@@ -395,3 +395,5 @@ li.ing > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .plan { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 16px; border-radius: var(--radius); border: 2px solid var(--line); background: var(--surface); cursor: pointer; }
 .plan:first-child { border-color: var(--accent); }
 .plan b { font-size: 19px; }
+.daymacro { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--ink-2); padding: 0 0 8px; font-variant-numeric: tabular-nums; }
+.daymacro b { color: var(--ink); }

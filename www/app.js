@@ -48,9 +48,13 @@ function defaults() {
 }
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch { S = null; }
-if (!S) {
-  S = defaults();
-  SAMPLES.forEach(r => { S.recipes[r.id] = { ...r, sample: true }; });
+if (!S) S = defaults();
+// Przykładowe przepisy: dokładamy nowe z kolejnych wersji, ale nie przywracamy tych, które użytkownik usunął.
+const SAMPLES_V = 2;
+if ((S.samplesV || 0) < SAMPLES_V) {
+  const known = new Set(S.knownSamples || []);
+  SAMPLES.forEach(r => { if (!known.has(r.id) && !S.recipes[r.id]) S.recipes[r.id] = { ...r, sample: true }; known.add(r.id); });
+  S.knownSamples = [...known]; S.samplesV = SAMPLES_V;
 }
 let saveTimer;
 function save() {
@@ -326,7 +330,7 @@ function viewPlan(k) {
   for (let j = 0; j < 7; j++) {
     const d = addDays(mon, j); const dk = keyOf(d); const n = dayN(dk);
     const pills = (isShopDay(d) ? '<span class="pill shop">🛒 zakupy</span>' : '') + (isCookDay(d) ? '<span class="pill ok">🍳 gotowanie</span>' : '');
-    h += `<div class="daycard ${dk === todayKey() ? 'today' : ''}"><div class="row between dayhead"><a href="#dzis/${dk}" class="dname"><b>${esc(DOW_FULL[d.getDay()])}</b> <span class="tiny">${ddmm(d)}</span></a><span class="row" style="gap:6px">${pills}<span class="tiny kcal">${n.kcal ? r0(n.kcal) + ' kcal' : ''}</span></span></div>`;
+    h += `<div class="daycard ${dk === todayKey() ? 'today' : ''}"><div class="row between dayhead"><a href="#dzis/${dk}" class="dname"><b>${esc(DOW_FULL[d.getDay()])}</b> <span class="tiny">${ddmm(d)}</span></a><span class="row" style="gap:6px">${pills}</span></div>${n.kcal ? `<div class="daymacro"><b>${r0(n.kcal)} kcal</b><span>B ${r0(n.b)} g</span><span>W ${r0(n.w)} g</span><span>T ${r0(n.t)} g</span></div>` : ''}`;
     meals().forEach((m, i) => {
       const e = entry(dk, i); const r = e && recipe(e.r);
       h += `<button class="slot ${r ? '' : 'free'}" data-k="${dk}" data-i="${i}"><span class="mname">${esc(m)}</span><span class="grow">${r ? esc(r.name) + (e.from ? ' <span class="tiny">↺</span>' : e.cook > 1 ? ` <span class="pill ok sm">×${e.cook}</span>` : '') : '<span class="add">+ dodaj</span>'}</span></button>`;
@@ -632,7 +636,7 @@ function viewPremium() {
   let h = backLink('#wiecej', 'Profil') + `<div class="premium-hero"><div class="big-emoji">⭐</div><h1>Jadłoplan Premium</h1><p class="muted">Wszystko, czego potrzebujesz, żeby trzymać dietę bez liczenia na kartce.</p></div>`;
   h += `<div class="card stack">${perks.map(p => `<div class="row"><div class="emo">${p[0]}</div><div class="grow"><b>${p[1]}</b><div class="small muted">${p[2]}</div></div></div>`).join('')}</div>`;
   if (isPremium()) h += `<div class="card tint" style="margin-top:14px"><b>Premium jest aktywne.</b></div><button class="btn ghost block" id="off" style="margin-top:10px">Wyłącz Premium (tryb testowy)</button>`;
-  else h += `<div class="plans"><button class="plan" data-plan="year"><span class="pill ok">oszczędzasz 55%</span><b>79,99 zł / rok</b><span class="tiny">6,67 zł miesięcznie</span></button><button class="plan" data-plan="month"><b>14,99 zł / mies.</b><span class="tiny">płatne co miesiąc</span></button></div>
+  else h += `<div class="plans"><button class="plan" data-plan="year"><span class="pill ok">oszczędzasz 33%</span><b>79,99 zł / rok</b><span class="tiny">6,67 zł miesięcznie</span></button><button class="plan" data-plan="month"><b>9,99 zł / mies.</b><span class="tiny">płatne co miesiąc</span></button></div>
     <p class="tiny" style="text-align:center;margin:10px 0 0">7 dni za darmo, potem płatność przez Google Play. Anulujesz w dowolnej chwili w Google Play.</p>`;
   view.innerHTML = h;
   view.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => Billing.purchase(b.dataset.plan));
