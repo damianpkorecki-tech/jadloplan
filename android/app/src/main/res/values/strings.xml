@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Jadłoplan</string>
+    <string name="title_activity_main">Jadłoplan</string>
+    <string name="package_name">pl.aiexpertlab.jadloplan</string>
+    <string name="custom_url_scheme">pl.aiexpertlab.jadloplan</string>
+</resources>

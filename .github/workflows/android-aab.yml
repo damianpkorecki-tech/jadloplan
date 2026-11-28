@@ -1,0 +1,51 @@
+name: Android .aab
+
+# Buduje plik .aab (bez podpisu) dla Google Play.
+# Uruchamia się po każdej zmianie w main albo ręcznie (Actions → Android .aab → Run workflow).
+# Podpis robisz na swoim komputerze: zobacz sklep/podpisanie-aab.md. Klucz nigdy nie trafia do GitHuba.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Zależności
+        run: npm ci
+
+      - name: Kopiowanie aplikacji do projektu Android
+        run: npx cap sync android
+
+      - name: Budowa .aab
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+
+      - name: Nazwa pliku
+        run: |
+          V=$(node -p "require('./package.json').version")
+          cp android/app/build/outputs/bundle/release/app-release.aab "jadloplan-$V-niepodpisany.aab"
+          echo "V=$V" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jadloplan-${{ env.V }}-aab
+          path: jadloplan-*-niepodpisany.aab
+          retention-days: 30
