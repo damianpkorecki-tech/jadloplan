@@ -225,6 +225,7 @@ function microBars(n, mult = 1) {
     return `<div class="nbar ${cls}"><div class="row between"><span>${label}</span><span class="tiny">${fmt(v, v < 10 ? 1 : 0)} ${unit} · ${r0(pct)}%</span></div><div class="progress"><i style="width:${Math.min(100, pct)}%"></i></div></div>`;
   }).join('');
 }
+const lowCount = n => MICRO.filter(([k]) => n.m[k] / norm(k) < 0.6).length;
 function backLink(href, label) { return `<a class="back" href="${href}">${I.back}${esc(label)}</a>`; }
 
 /* ---------- arkusz wyboru dania ---------- */
@@ -330,7 +331,7 @@ function viewPlan(k) {
   for (let j = 0; j < 7; j++) {
     const d = addDays(mon, j); const dk = keyOf(d); const n = dayN(dk);
     const pills = (isShopDay(d) ? '<span class="pill shop">🛒 zakupy</span>' : '') + (isCookDay(d) ? '<span class="pill ok">🍳 gotowanie</span>' : '');
-    h += `<div class="daycard ${dk === todayKey() ? 'today' : ''}"><div class="row between dayhead"><a href="#dzis/${dk}" class="dname"><b>${esc(DOW_FULL[d.getDay()])}</b> <span class="tiny">${ddmm(d)}</span></a><span class="row" style="gap:6px">${pills}</span></div>${n.kcal ? `<div class="daymacro"><b>${r0(n.kcal)} kcal</b><span>B ${r0(n.b)} g</span><span>W ${r0(n.w)} g</span><span>T ${r0(n.t)} g</span></div>` : ''}`;
+    h += `<div class="daycard ${dk === todayKey() ? 'today' : ''}"><div class="row between dayhead"><a href="#dzis/${dk}" class="dname"><b>${esc(DOW_FULL[d.getDay()])}</b> <span class="tiny">${ddmm(d)}</span></a><span class="row" style="gap:6px">${pills}</span></div>${n.kcal ? `<div class="daymacro"><b>${r0(n.kcal)} kcal</b><span>B ${r0(n.b)} g</span><span>W ${r0(n.w)} g</span><span>T ${r0(n.t)} g</span></div>${isPremium() ? `<details class="daymicro"><summary>Witaminy i minerały${lowCount(n) ? ` <span class="pill warnp sm">${lowCount(n)} poniżej 60%</span>` : ''}</summary>${microBars(n)}</details>` : `<a class="daymicro locked" href="#premium">${I.lock} Witaminy i minerały w Premium</a>`}` : ''}`;
     meals().forEach((m, i) => {
       const e = entry(dk, i); const r = e && recipe(e.r);
       h += `<button class="slot ${r ? '' : 'free'}" data-k="${dk}" data-i="${i}"><span class="mname">${esc(m)}</span><span class="grow">${r ? esc(r.name) + (e.from ? ' <span class="tiny">↺</span>' : e.cook > 1 ? ` <span class="pill ok sm">×${e.cook}</span>` : '') : '<span class="add">+ dodaj</span>'}</span></button>`;
