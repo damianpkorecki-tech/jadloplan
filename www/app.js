@@ -409,9 +409,9 @@ function viewRecipe(id) {
   if (r.steps?.trim()) h += `<section class="section"><h3>Przygotowanie</h3><ol class="steps card" style="padding:4px 14px">${r.steps.split('\n').filter(s => s.trim()).map((s, i) => `<li class="check"><span class="num">${i + 1}</span><span class="txt">${esc(s)}</span></li>`).join('')}</ol></section>`;
   h += `<div class="grid2" style="margin-top:20px"><a class="btn ghost" href="#przepis-edycja/${r.id}">Edytuj</a><button class="btn ghost danger" id="del">Usuń</button></div>`;
   view.innerHTML = h;
-  view.querySelector('#del').onclick = () => {
-    const used = Object.values(S.plan).some(a => a.some(e => e && e.r === id));
-    if (!confirm(used ? 'Ten przepis jest w planie. Usunąć go razem z planu?' : 'Usunąć ten przepis?')) return;
+  view.querySelector('#del').onclick = ev => {
+    const b = ev.currentTarget;
+    if (!b.dataset.sure) { const used = Object.values(S.plan).some(a => a.some(e => e && e.r === id)); b.dataset.sure = 1; b.textContent = 'Na pewno usunąć?'; toast(used ? 'Przepis zniknie też z planu' : 'Dotknij ponownie, aby usunąć'); return; }
     delete S.recipes[id];
     Object.keys(S.plan).forEach(k => S.plan[k].forEach((e, i) => { if (e && e.r === id) setEntry(k, i, null); }));
     save(); toast('Usunięto przepis'); location.hash = '#przepisy';
