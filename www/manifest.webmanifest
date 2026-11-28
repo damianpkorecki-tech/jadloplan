@@ -1,0 +1,15 @@
+{
+  "name": "Jadłoplan",
+  "short_name": "Jadłoplan",
+  "description": "Własne przepisy, plan posiłków, lista zakupów pod Twoje sklepy, kalorie i mikroskładniki.",
+  "lang": "pl",
+  "start_url": "./#dzis",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f3ec",
+  "theme_color": "#2f6b4f",
+  "icons": [
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
