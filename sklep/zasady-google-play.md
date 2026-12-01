@@ -10,7 +10,7 @@ Stan na: **1 grudnia 2026**. Zasady Google zmieniają się kilka razy w roku, wi
 
 1. Jadłoplan to aplikacja z kategorii **Zdrowie i fitness**. Musi mieć w opisie zdanie, że **nie jest wyrobem medycznym** i nie diagnozuje ani nie leczy, oraz zachętę do konsultacji z lekarzem.
 2. Trzeba wypełnić **deklarację aplikacji zdrowotnych** (Health apps) w Play Console. Jest obowiązkowa dla każdej aplikacji.
-3. **Premium musi iść przez Google Play Billing.** Nie wolno wpuszczać użytkownika do innych płatności. Dopóki nie ma płatności (RevenueCat w wersji 2), aplikacja nie może udawać zakupu.
+3. **Premium musi iść przez Google Play Billing.** Premium to jednorazowy zakup za 4,99 zł (decyzja z 1.12.2026), bez subskrypcji. Nie wolno wpuszczać użytkownika do innych płatności ani włączać Premium za darmo w wersji sklepowej.
 4. Potrzebne są: **polityka prywatności** (link w Play Console i w aplikacji), formularz **Bezpieczeństwo danych**, **ocena treści** (kwestionariusz IARC), deklaracja **reklam** („nie zawiera reklam”) i **grupa docelowa** (dorośli).
 5. **Docelowy poziom API: 36** (Android 16). Jadłoplan już go spełnia.
 6. Konto jest **firmowe**, więc wymóg „12 testerów przez 14 dni” Cię nie dotyczy (dotyczy kont osobistych).
@@ -79,7 +79,13 @@ W Play Console to sekcja **Treść aplikacji** (App content) plus wpis w sklepie
 - Nie wolno kierować użytkownika do innej metody płatności (link do strony z płatnością, kod rabatowy na zewnątrz itp.).
 - Funkcje „tylko testowe”, które włączają Premium bez płatności, nie mogą trafić do wersji sklepowej.
 
-**Subskrypcje**
+**Jednorazowy zakup (tak działa Premium w Jadłoplanie)**
+- Produkt w Play Console: „produkt w aplikacji” (bez zużycia), cena 4,99 zł.
+- Przed zakupem jasno: co dokładnie się kupuje i że to płatność jednorazowa.
+- Przycisk „Przywróć zakup”, żeby Premium wróciło po reinstalacji lub na nowym telefonie.
+- Zakup trzeba potwierdzić (acknowledge) w ciągu 3 dni, inaczej Google zwraca pieniądze.
+
+**Subskrypcje (gdybyś kiedyś je dodał)**
 - Przed zakupem jasno: **cena, okres rozliczenia i automatyczne odnawianie**.
 - Okres próbny: jasno, **kiedy i jak** zamienia się w płatny i ile wtedy kosztuje.
 - Użytkownik musi łatwo **anulować**: w aplikacji albo przez link do Centrum subskrypcji Google Play.
@@ -97,7 +103,7 @@ W Play Console to sekcja **Treść aplikacji** (App content) plus wpis w sklepie
 - **Usuwanie konta**: jeśli w aplikacji da się założyć konto, trzeba dać możliwość jego usunięcia **w aplikacji** i **przez stronę internetową** (link w Play Console). Usunięcie konta ma usunąć dane, a nie tylko je „zamrozić”. Jadłoplan nie ma kont, więc odpowiadasz, że aplikacja nie pozwala tworzyć kont.
 - **Bezpieczeństwo danych**: opisz, czy dane są zbierane, udostępniane, szyfrowane i czy użytkownik może poprosić o ich usunięcie. Formularz obejmuje też dane zbierane przez biblioteki (SDK).
   - Wersja 1 (bez RevenueCat): aplikacja nie zbiera ani nie przesyła danych, wszystko jest w telefonie.
-  - Wersja 2 (z RevenueCat): trzeba zadeklarować przynajmniej **historię zakupów** i **identyfikator aplikacji/użytkownika** przetwarzane przez RevenueCat do obsługi subskrypcji. Polityka prywatności już o tym wspomina.
+  - Zakupy obsługiwane przez Google Play Billing w samym telefonie Google zwykle nie wymagają deklaracji. Jeśli użyjesz RevenueCat lub innego serwera, trzeba zadeklarować **historię zakupów** i **identyfikator użytkownika aplikacji** (cel: funkcje aplikacji) i dopisać to do polityki prywatności (gotowy akapit jest w komentarzu w `sklep/polityka-prywatnosci.html`).
 
 ---
 
@@ -154,52 +160,48 @@ Dotyczy tylko, jeśli w grupie docelowej zaznaczysz dzieci. Wtedy: tylko certyfi
 
 ---
 
-## 13. Checklista dla Jadłoplanu
+## 13. Audyt Jadłoplanu (1.12.2026) i checklista
 
-Legenda: ✅ gotowe · ⚠️ do poprawy · ⬜ do zrobienia w Play Console
+Sprawdzony kod: wersja z nowymi motywami, wyborem 2–5 posiłków i nową ikoną (gałąź testowa APK). Zakup Premium 4,99 zł jest właśnie w budowie.
 
-**Konto i wydawca**
-- ✅ Konto firmowe, DUNS, opłata, status przedsiębiorcy.
-- ⬜ Zakończona weryfikacja tożsamości Google.
-- ⬜ Weryfikacja strony aiexpertlab.pl i telefonu (jeśli Play Console prosi).
-- ⬜ Rejestracja nazwy pakietu `pl.aiexpertlab.jadloplan` w weryfikacji deweloperów (gdy będzie wymagana).
+Legenda: ✅ spełnione · ⚠️ do poprawy · ⬜ do zrobienia. Kto: **kod** (Claude) albo **Damian** (Play Console / strona).
 
-**Aplikacja (kod)**
-- ✅ `targetSdkVersion = 36` (`android/variables.gradle`).
-- ✅ Jedyne uprawnienie: INTERNET. Brak lokalizacji, kontaktów, aparatu.
+**Spełnione**
+- ✅ Docelowy poziom API 36 (`android/variables.gradle`), plik `.aab`, versionCode 1.
+- ✅ Jedyne uprawnienie: INTERNET. Brak lokalizacji, kontaktów, aparatu, reklam, analityki i kont.
+- ✅ Dane tylko w telefonie (localStorage), brak wysyłania na serwer.
 - ✅ Link do polityki prywatności w aplikacji (Profil).
 - ✅ Zastrzeżenie w aplikacji: wartości orientacyjne, nie zastępuje porady lekarza ani dietetyka.
-- ⚠️ **Tryb testowy Premium**: teraz przycisk „79,99 zł / rok” w aplikacji na Androida włącza Premium za darmo z komunikatem „Tryb testowy”. Przed wysłaniem do sklepu trzeba wybrać jedno:
-  - (a) podłączyć Google Play Billing (RevenueCat) jeszcze w wersji 1, albo
-  - (b) w wersji 1 ukryć ekran zakupu i ceny, a wszystkie funkcje dać za darmo albo zostawić je zablokowane z napisem „wkrótce”.
-  Pokazywanie cen i darmowe włączanie Premium jest niezgodne z zasadami płatności i może skończyć się odrzuceniem.
-- ⬜ Przy wersji z płatnościami: na ekranie zakupu cena, okres, automatyczne odnawianie, warunki 7 dni próbnych i link „Zarządzaj subskrypcją” do Google Play. Obecny tekst („7 dni za darmo, potem płatność przez Google Play. Anulujesz w dowolnej chwili w Google Play.”) to dobry początek, dopisać „subskrypcja odnawia się automatycznie”.
+- ✅ Ostrzeżenie, gdy plan dnia daje za mało kalorii (dobrze widziane w aplikacjach dietetycznych).
+- ✅ Brak treści zakazanych, cudzych logo i zdjęć w aplikacji. Własne przepisy i ikony.
+- ✅ Konto firmowe z DUNS (wymagane dla aplikacji zdrowotnych), status przedsiębiorcy, brak wymogu 12 testerów.
+- ✅ Nazwa (26 znaków) i krótki opis (72 znaki) w limitach. Ikona 512×512, grafika 1024×500, 6 zrzutów.
+- ✅ Nowa polityka prywatności z jednorazowym zakupem, RODO i usuwaniem danych: `sklep/polityka-prywatnosci.html`.
 
-**Wpis w sklepie** (`sklep/teksty-do-sklepu.md`)
-- ✅ Nazwa „Jadłoplan – dieta i zakupy” (26 znaków), krótki opis (72 znaki).
-- ✅ Ikona 512×512, grafika 1024×500, 6 zrzutów ekranu.
-- ⚠️ Dopisać do pełnego opisu zdanie: „Jadłoplan nie jest wyrobem medycznym i nie służy do diagnozowania, leczenia ani zapobiegania chorobom. Przed zmianą diety skonsultuj się z lekarzem lub dietetykiem.”
-- ⚠️ Usunąć z opisu linijkę z ceną („9,99 zł miesięcznie albo 79,99 zł rocznie. 7 dni za darmo.”). Ceny i okres próbny Google pokazuje sam, a hasła cenowe w opisie mogą zostać uznane za promocyjne. Jeśli wybierzesz wariant (b) powyżej, sekcję PREMIUM też trzeba opisać jako „wkrótce” albo usunąć.
-- ⬜ Sprawdzić, czy zrzuty ekranu nie pokazują logo sklepów (Lidl, Biedronka) ani cudzych zdjęć.
+**Do poprawy w kodzie (kod, w toku w wątku o Premium)**
+- ⚠️ Zakup Premium: teraz „tryb testowy” włącza Premium za darmo, a ekran pokazuje stare ceny subskrypcji. Musi być Google Play Billing, cena 4,99 zł jednorazowo, przycisk „Przywróć zakup”, bez przycisku „Wyłącz Premium (tryb testowy)” w wersji sklepowej.
+- ⚠️ Opis w sklepie: dopisać zdanie „Jadłoplan nie jest wyrobem medycznym i nie służy do diagnozowania, leczenia ani zapobiegania chorobom. Przed zmianą diety skonsultuj się z lekarzem lub dietetykiem.” i usunąć linijkę z cenami subskrypcji.
+- ⬜ Nowe zrzuty ekranu po zmianie ikony, motywów i ekranu Premium (stare pokazują subskrypcję).
+- ⬜ (Zalecane) w aplikacji, w Profilu, dopisać „Aplikacja nie jest wyrobem medycznym”.
+- ⬜ Po przeniesieniu polityki na aiexpertlab.pl: link w aplikacji może zostać do pliku w aplikacji (działa bez internetu), treść jest ta sama.
 
-**Play Console > Treść aplikacji**
-- ⬜ Polityka prywatności: `https://damianpkorecki-tech.github.io/jadloplan/polityka-prywatnosci.html` (najpierw włączyć GitHub Pages: main, /docs, i sprawdzić, że strona się otwiera).
-- ⬜ Dostęp do aplikacji: „Wszystkie funkcje są dostępne bez ograniczeń”. (Przy Premium z płatnościami: opisać, że funkcje Premium są za subskrypcją.)
-- ⬜ Reklamy: „Nie, aplikacja nie zawiera reklam”.
-- ⬜ Ocena treści: kwestionariusz IARC, kategoria „Wszystkie pozostałe typy aplikacji”, e-mail kontakt@aiexpertlab.pl. Brak przemocy, hazardu, treści dla dorosłych, interakcji między użytkownikami.
-- ⬜ Grupa docelowa: 18+ (bez dzieci).
-- ⬜ Bezpieczeństwo danych: wersja 1 – „nie zbiera ani nie udostępnia danych”. Wersja 2 – dopisać dane przetwarzane przez RevenueCat.
-- ⬜ Usuwanie konta: „aplikacja nie pozwala tworzyć kont”.
-- ⬜ Deklaracja aplikacji zdrowotnych: funkcje odżywiania i kontroli masy ciała, bez funkcji medycznych.
-- ⬜ Aplikacje rządowe, usługi finansowe, aplikacje z wiadomościami: „nie”.
-- ⬜ Kategoria: Zdrowie i fitness. Dane kontaktowe: kontakt@aiexpertlab.pl, strona aiexpertlab.pl.
-
-**Wydanie**
-- ⬜ Najpierw test wewnętrzny (do 100 testerów, bez weryfikacji), potem produkcja.
-- ⬜ Każda aktualizacja: wyższy versionCode, ten sam klucz przesyłania.
-- ⬜ Po wysłaniu sprawdzać **Play Console > Stan zasad** i skrzynkę odbiorczą.
-
----
+**Do zrobienia przez Damiana**
+- ⬜ Zakończyć weryfikację tożsamości Google, telefon, weryfikację strony aiexpertlab.pl.
+- ⬜ Wgrać `sklep/polityka-prywatnosci.html` na stronę, np. jako `https://aiexpertlab.pl/jadloplan/polityka-prywatnosci.html`, i sprawdzić, że otwiera się bez logowania.
+- ⬜ Play Console > Monetyzacja > Produkty w aplikacji: produkt jednorazowy (np. `premium`), 4,99 zł. Wymaga skonfigurowanego profilu płatności (konto bankowe firmy).
+- ⬜ Play Console > Treść aplikacji:
+  - Polityka prywatności: link z aiexpertlab.pl.
+  - Dostęp do aplikacji: „Wszystkie funkcje są dostępne bez specjalnego dostępu” (brak logowania).
+  - Reklamy: „Nie”.
+  - Ocena treści: kwestionariusz IARC, kategoria „Wszystkie pozostałe typy aplikacji”, odpowiedzi „nie” (brak przemocy, hazardu, czatu, treści dla dorosłych). Na pytanie o zakupy cyfrowe: „tak”.
+  - Grupa docelowa: 18 lat i więcej.
+  - Bezpieczeństwo danych: „Aplikacja nie zbiera ani nie udostępnia danych użytkownika” (chyba że zakup pójdzie przez RevenueCat, wtedy historia zakupów i identyfikator).
+  - Usuwanie konta: aplikacja nie pozwala tworzyć kont.
+  - Deklaracja aplikacji zdrowotnych: funkcje odżywiania i kontroli masy ciała, bez funkcji medycznych.
+  - Aplikacje rządowe, finansowe, informacyjne: „nie”.
+- ⬜ Wpis w sklepie: kategoria Zdrowie i fitness, e-mail kontakt@aiexpertlab.pl, strona aiexpertlab.pl, wkleić poprawiony opis i nowe zrzuty.
+- ⬜ Wydanie: najpierw test wewnętrzny (sprawdzić zakup na koncie testera licencji), potem produkcja. Podpisać prawdziwym kluczem z `E:\Jadloplan\jadloplan-klucze`, nie kluczem testowym.
+- ⬜ Po wysłaniu sprawdzać **Play Console > Stan zasad** i skrzynkę.
 
 ## 14. Źródła
 
