@@ -39,4 +39,4 @@ Jeśli za pierwszym razem używałeś Javy z innego folderu, podmień `C:\Java\b
 
 ## Numer wersji
 
-Każdy plik wgrany do Play Console musi mieć wyższy numer wersji (`versionCode`) niż poprzedni. Podnoszę go w kodzie przy zmianach, więc plik z linku zawsze jest gotowy do wgrania. Obecnie: versionCode 2, wersja 1.0.1.
+Każdy plik wgrany do Play Console musi mieć wyższy numer wersji (`versionCode`) niż poprzedni. Podnoszę go w kodzie przy zmianach, więc plik z linku zawsze jest gotowy do wgrania. Obecnie: versionCode 3, wersja 1.0.2.
