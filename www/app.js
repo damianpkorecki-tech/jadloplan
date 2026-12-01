@@ -575,7 +575,7 @@ function viewNewProduct() {
 /* ---------- Więcej / ustawienia ---------- */
 function viewMore() {
   let h = `<header class="top"><div><div class="eyebrow">Więcej</div><h1>Profil</h1></div></header>`;
-  h += isPremium() ? `<div class="card tint row"><div class="pico">${I.star}</div><div class="grow"><b>Premium aktywne</b><div class="small muted">Dziękujemy za wsparcie!</div></div></div>` : `<a class="card gold row" href="#premium"><div class="pico">${I.star}</div><div class="grow"><b>Przejdź na Premium</b><div class="small muted">7 dni za darmo, potem od 6,67 zł/mies.</div></div>${I.chev}</a>`;
+  h += isPremium() ? `<div class="card tint row"><div class="pico">${I.star}</div><div class="grow"><b>Premium aktywne</b><div class="small muted">Dziękujemy za wsparcie!</div></div></div>` : `<a class="card gold row" href="#premium"><div class="pico">${I.star}</div><div class="grow"><b>Przejdź na Premium</b><div class="small muted">Wszystkie funkcje na zawsze, jednorazowo ${PREMIUM_PRICE_FALLBACK}</div></div>${I.chev}</a>`;
   h += `<div class="stack" style="margin-top:14px">
     <a class="card row" href="#ustawienia"><div class="grow"><b>Ustawienia diety</b><div class="tiny">${meals().length} ${plural(meals().length, 'posiłek', 'posiłki', 'posiłków')} · ${set().kcal} kcal · zakupy: ${set().shopDays.length ? WEEK_ORDER.filter(x => set().shopDays.includes(x)).map(x => DOW[x]).join(', ') : 'brak'}</div></div>${I.chev}</a>
     <a class="card row" href="#ustawienia"><div class="grow"><b>Motyw kolorystyczny</b><div class="tiny">${esc((THEMES.find(t => t[0] === set().theme) || THEMES[0])[1])}</div></div>${I.chev}</a>
@@ -700,23 +700,78 @@ function viewWeights() {
 }
 
 /* ---------- Premium ---------- */
-// Płatności: w aplikacji na Androida podłączymy RevenueCat (Google Play Billing). W przeglądarce działa tryb testowy.
+// Płatności przez Google Play Billing (cordova-plugin-purchase, bez zewnętrznych serwerów).
+// Premium to jednorazowy zakup na zawsze (produkt w Play Console: „premium_na_zawsze”, 4,99 zł).
+// Zakup jest przypisany do konta Google, więc wraca po reinstalacji lub na nowym telefonie.
+const PREMIUM_PRICE_FALLBACK = '4,99 zł';
+const PRODUCTS_IAP = [
+  { id: 'premium_na_zawsze', kind: 'once' },
+];
+const TEST_BUILD = !window.Capacitor?.isNativePlatform?.() || window.JADLOPLAN_TEST === true; // przeglądarka albo APK do testów
 const Billing = {
-  async purchase(plan) {
-    if (window.Capacitor?.Plugins?.Purchases) { /* TODO: RevenueCat: Purchases.purchasePackage(...) */ }
-    S.premium = true; save(); toast('Tryb testowy: Premium włączone'); render();
+  ready: false, failed: false, busy: false,
+  store: null,
+  products() { return this.store ? PRODUCTS_IAP.map(x => ({ ...x, p: this.store.get(x.id) })).filter(x => x.p && x.p.canPurchase !== undefined && x.p.offers?.length) : []; },
+  owned() { return !!this.store && PRODUCTS_IAP.some(x => this.store.owned(x.id)); },
+  sync() {
+    if (!this.ready) return;
+    if (this.owned() && !S.premium) { S.premium = true; save(); render(); }
+  },
+  async init() {
+    const C = window.CdvPurchase; if (!C) { this.failed = true; return; }
+    const { store, ProductType, Platform } = C; this.store = store;
+    store.verbosity = C.LogLevel.WARNING;
+    store.register(PRODUCTS_IAP.map(x => ({ id: x.id, type: x.kind === 'sub' ? ProductType.PAID_SUBSCRIPTION : ProductType.NON_CONSUMABLE, platform: Platform.GOOGLE_PLAY })));
+    store.when()
+      .approved(t => t.finish())
+      .finished(() => { this.busy = false; this.sync(); if (S.premium) toast('Premium aktywne. Dziękujemy!'); })
+      .productUpdated(() => { if (location.hash === '#premium') render(); })
+      .receiptUpdated(() => this.sync());
+    store.error(e => { this.busy = false; if (e?.code !== C.ErrorCode.PAYMENT_CANCELLED) toast('Płatność nie powiodła się. Spróbuj ponownie.'); if (location.hash === '#premium') render(); });
+    try {
+      const errs = await store.initialize([Platform.GOOGLE_PLAY]);
+      this.ready = true; this.failed = !!errs?.length && !this.products().length;
+      // Brak zakupu w Google Play nie zabiera Premium od razu (np. gdy telefon jest offline): tylko dodaje, gdy zakup jest.
+      if (this.owned() && !S.premium) { S.premium = true; save(); render(); }
+    } catch { this.failed = true; }
+    if (location.hash === '#premium') render();
+  },
+  async buy(id) {
+    const x = this.products().find(y => y.id === id); if (!x || this.busy) return;
+    this.busy = true; render();
+    const err = await x.p.getOffer().order();
+    if (err) { this.busy = false; render(); }
+  },
+  async restore() {
+    if (!this.store) return toast('Przywracanie działa w aplikacji z Google Play');
+    toast('Sprawdzam zakupy w Google Play…');
+    await this.store.restorePurchases();
+    this.sync(); toast(S.premium ? 'Przywrócono Premium' : 'Nie znaleziono zakupów na tym koncie Google');
   },
 };
+document.addEventListener('deviceready', () => Billing.init(), false);
+
+const offerPrice = x => x.p.pricing?.price || x.p.getOffer()?.pricingPhases?.[0]?.price || PREMIUM_PRICE_FALLBACK;
 function viewPremium() {
   const perks = [['🧪', 'Witaminy i minerały', '16 mikroskładników w każdym przepisie i dniu, z ostrzeżeniem o niedoborach'], ['📖', 'Cała baza przepisów', `${PREMIUM_SAMPLES_N} dodatkowych gotowych dań z wyliczonymi wartościami`], ['✍️', `Do ${PREMIUM_RECIPES} własnych przepisów`, `W wersji darmowej: ${FREE_RECIPES}`], ['🏪', 'Kilka sklepów', 'Lista zakupów podzielona na Twoje sklepy'], ['📅', 'Plan na dłużej', 'Planuj dowolną liczbę tygodni do przodu'], ['📈', 'Pomiary', 'Waga i wykres postępów']];
-  let h = backLink('#wiecej', 'Profil') + `<div class="premium-hero"><div class="big-emoji">⭐</div><h1>Jadłoplan Premium</h1><p class="muted">Wszystko, czego potrzebujesz, żeby trzymać dietę bez liczenia na kartce.</p></div>`;
+  let h = backLink('#wiecej', 'Profil') + `<div class="premium-hero"><div class="big-emoji">⭐</div><h1>Jadłoplan Premium</h1><p class="muted">Wszystkie funkcje bez ograniczeń.</p></div>`;
   h += `<div class="card stack">${perks.map(p => `<div class="row"><div class="emo">${p[0]}</div><div class="grow"><b>${p[1]}</b><div class="small muted">${p[2]}</div></div></div>`).join('')}</div>`;
-  if (isPremium()) h += `<div class="card tint" style="margin-top:14px"><b>Premium jest aktywne.</b></div><button class="btn ghost block" id="off" style="margin-top:10px">Wyłącz Premium (tryb testowy)</button>`;
-  else h += `<div class="plans"><button class="plan" data-plan="year"><span class="pill ok">oszczędzasz 33%</span><b>79,99 zł / rok</b><span class="tiny">6,67 zł miesięcznie</span></button><button class="plan" data-plan="month"><b>9,99 zł / mies.</b><span class="tiny">płatne co miesiąc</span></button></div>
-    <p class="tiny" style="text-align:center;margin:10px 0 0">7 dni za darmo, potem płatność przez Google Play. Anulujesz w dowolnej chwili w Google Play.</p>`;
+  const list = Billing.products();
+  if (isPremium()) {
+    h += `<div class="card tint" style="margin-top:14px"><b>Premium jest aktywne.</b><div class="small muted">Dziękujemy za wsparcie!</div></div>`;
+  } else if (list.length) {
+    h += `<div class="plans">${list.map(x => `<button class="plan" data-buy="${x.id}" ${Billing.busy ? 'disabled' : ''}><b>${esc(offerPrice(x))}</b><span class="tiny">jednorazowo, na zawsze</span></button>`).join('')}</div>`;
+    h += `<p class="tiny" style="text-align:center;margin:10px 0 0">Płacisz raz przez Google Play. Bez subskrypcji i bez kolejnych opłat.</p>`;
+  } else {
+    h += `<div class="plans"><div class="plan" style="cursor:default"><b>${PREMIUM_PRICE_FALLBACK}</b><span class="tiny">jednorazowo, na zawsze</span></div></div>`;
+    h += `<p class="tiny" style="text-align:center;margin:10px 0 0">${Billing.store && !Billing.ready ? 'Łączę się z Google Play…' : 'Zakup jest możliwy w aplikacji pobranej z Google Play.'}</p>`;
+  }
+  if (!isPremium()) h += `<button class="btn ghost block" id="restore" style="margin-top:14px">Przywróć zakupy</button><p class="tiny" style="text-align:center;margin:6px 0 0">Kupiłeś już Premium? Zakup jest przypisany do Twojego konta Google, więc działa też po zmianie telefonu.</p>`;
+  if (TEST_BUILD) h += `<hr class="sep" style="margin:22px 0 12px"><div class="tiny" style="text-align:center">Wersja testowa (nie trafia do sklepu)</div><button class="btn ghost block" id="testtoggle" style="margin-top:8px">${isPremium() ? 'Wyłącz' : 'Włącz'} Premium testowo</button>`;
   view.innerHTML = h;
-  view.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => Billing.purchase(b.dataset.plan));
-  const off = view.querySelector('#off'); if (off) off.onclick = () => { S.premium = false; save(); render(); };
+  view.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => Billing.buy(b.dataset.buy));
+  const r = view.querySelector('#restore'); if (r) r.onclick = () => Billing.restore();
+  const t = view.querySelector('#testtoggle'); if (t) t.onclick = () => { S.premium = !S.premium; save(); toast(S.premium ? 'Tryb testowy: Premium włączone' : 'Tryb testowy: Premium wyłączone'); render(); };
 }
 
 /* ---------- kopia danych ---------- */

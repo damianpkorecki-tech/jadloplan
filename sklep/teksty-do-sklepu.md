@@ -10,7 +10,8 @@ Plan posiłków, własne przepisy, kalorie i lista zakupów pod Twoje sklepy.
 Jadłoplan to prosty planer diety, który liczy za Ciebie. Wybierasz dania na tydzień, a aplikacja sama podlicza kalorie, białko, tłuszcze i węglowodany, układa listę zakupów i pilnuje, kiedy gotujesz.
 
 PLAN POSIŁKÓW POD TWÓJ DZIEŃ
-• Ustawiasz, ile posiłków jesz dziennie: od 2 do 6.
+• Ustawiasz, ile posiłków jesz dziennie: od 2 do 5.
+• Porcje same dopasowują się do Twojego celu kalorii. Gdy wybrane dania dają za mało kalorii, aplikacja Cię ostrzeże.
 • Zaznaczasz dni gotowania. Gotujesz raz, a danie samo wypełnia kolejne dni.
 • Przy każdym dniu widzisz kalorie, białko, węglowodany i tłuszcze.
 
@@ -28,18 +29,17 @@ PRZEPISY
 KALORIE NA START
 Krótki kreator wylicza Twoje dzienne zapotrzebowanie na podstawie wieku, wagi, wzrostu, aktywności i celu.
 
-PREMIUM
+PREMIUM (jednorazowy zakup w aplikacji, bez subskrypcji)
 • Witaminy i minerały (16 mikroskładników) w każdym przepisie i dniu, z ostrzeżeniem o niedoborach.
 • Wszystkie 50 gotowych przepisów i do 20 własnych.
 • Lista zakupów na kilka sklepów.
 • Plan na dowolną liczbę tygodni do przodu.
 • Pomiary wagi z wykresem.
-9,99 zł miesięcznie albo 79,99 zł rocznie. 7 dni za darmo.
 
 TWOJE DANE ZOSTAJĄ U CIEBIE
-Bez konta, bez reklam. Wszystko zapisuje się tylko w Twoim telefonie.
+Bez konta, bez reklam. Do wyboru 4 motywy kolorystyczne. Wszystko zapisuje się tylko w Twoim telefonie.
 
-Wartości odżywcze są orientacyjne. Aplikacja nie zastępuje porady lekarza ani dietetyka.
+Wartości odżywcze są orientacyjne. Jadłoplan nie jest wyrobem medycznym i nie służy do diagnozowania, leczenia ani zapobiegania chorobom. Przed zmianą diety skonsultuj się z lekarzem lub dietetykiem.
 
 ## Kategoria
 Zdrowie i fitness

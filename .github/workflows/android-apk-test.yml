@@ -37,6 +37,9 @@ jobs:
       - name: Zależności
         run: npm ci
 
+      - name: Włączenie trybu testowego (przycisk „Włącz Premium testowo”)
+        run: echo "window.JADLOPLAN_TEST = true;" > www/tryb-testowy.js
+
       - name: Kopiowanie aplikacji do projektu Android
         run: npx cap sync android
 
