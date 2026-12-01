@@ -583,6 +583,7 @@ function viewMore() {
     <a class="card row" href="#kopia"><div class="grow"><b>Kopia danych</b><div class="tiny">Zapisz lub wczytaj przepisy i plan</div></div>${I.chev}</a>
   </div>
   <a class="card row" href="polityka-prywatnosci.html" target="_blank" rel="noopener" style="margin-top:12px"><div class="grow"><b>Polityka prywatności</b><div class="tiny">Twoje dane zostają w telefonie</div></div>${I.chev}</a>
+  <a class="card row" href="regulamin.html" target="_blank" rel="noopener" style="margin-top:8px"><div class="grow"><b>Regulamin</b><div class="tiny">Zasady korzystania, Premium i reklamacje</div></div>${I.chev}</a>
   <p class="tiny" style="margin:24px 6px">Wartości odżywcze są orientacyjne i pochodzą z tabel składu żywności. Jadłoplan nie jest wyrobem medycznym i nie służy do diagnozowania ani leczenia chorób. Nie zastępuje porady lekarza ani dietetyka.</p>`;
   view.innerHTML = h;
 }
@@ -762,6 +763,7 @@ function viewPremium() {
   } else if (list.length) {
     h += `<div class="plans">${list.map(x => `<button class="plan" data-buy="${x.id}" ${Billing.busy ? 'disabled' : ''}><b>${esc(offerPrice(x))}</b><span class="tiny">jednorazowo, na zawsze</span></button>`).join('')}</div>`;
     h += `<p class="tiny" style="text-align:center;margin:10px 0 0">Płacisz raz przez Google Play. Bez subskrypcji i bez kolejnych opłat.</p>`;
+    h += `<p class="tiny" style="text-align:center;margin:8px 0 0">Kupując, akceptujesz <a href="regulamin.html" target="_blank" rel="noopener">Regulamin</a> i zgadzasz się na natychmiastowe udostępnienie Premium. Przyjmujesz do wiadomości, że tracisz wtedy prawo odstąpienia od umowy. Zwrot możesz zgłosić w Google Play.</p>`;
   } else {
     h += `<div class="plans"><div class="plan" style="cursor:default"><b>${PREMIUM_PRICE_FALLBACK}</b><span class="tiny">jednorazowo, na zawsze</span></div></div>`;
     h += `<p class="tiny" style="text-align:center;margin:10px 0 0">${Billing.store && !Billing.ready ? 'Łączę się z Google Play…' : 'Zakup jest możliwy w aplikacji pobranej z Google Play.'}</p>`;
