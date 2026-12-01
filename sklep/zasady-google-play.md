@@ -1,0 +1,232 @@
+# Zasady Google Play – zbiór dla Jadłoplanu
+
+Stan na: **1 grudnia 2026**. Zasady Google zmieniają się kilka razy w roku, więc przed każdą większą aktualizacją warto zajrzeć do [Centrum zasad](https://play.google/developer-content-policy/) i [terminów](https://developer.android.com/distribute/play-policies).
+
+**Skąd to jest.** Strona [google.play/business/policystatus](https://google.play/business/policystatus/) to oficjalna strona Google, ale opisuje tylko funkcję „Stan zasad” w Play Console (gdzie zobaczysz odrzucenia i ostrzeżenia). Same zasady są w Centrum zasad dla deweloperów i w pomocy Play Console. Z nich powstał ten plik. Lista źródeł jest na końcu.
+
+---
+
+## 1. Najkrócej: co z tego dotyczy Jadłoplanu
+
+1. Jadłoplan to aplikacja z kategorii **Zdrowie i fitness**. Musi mieć w opisie zdanie, że **nie jest wyrobem medycznym** i nie diagnozuje ani nie leczy, oraz zachętę do konsultacji z lekarzem.
+2. Trzeba wypełnić **deklarację aplikacji zdrowotnych** (Health apps) w Play Console. Jest obowiązkowa dla każdej aplikacji.
+3. **Premium musi iść przez Google Play Billing.** Nie wolno wpuszczać użytkownika do innych płatności. Dopóki nie ma płatności (RevenueCat w wersji 2), aplikacja nie może udawać zakupu.
+4. Potrzebne są: **polityka prywatności** (link w Play Console i w aplikacji), formularz **Bezpieczeństwo danych**, **ocena treści** (kwestionariusz IARC), deklaracja **reklam** („nie zawiera reklam”) i **grupa docelowa** (dorośli).
+5. **Docelowy poziom API: 36** (Android 16). Jadłoplan już go spełnia.
+6. Konto jest **firmowe**, więc wymóg „12 testerów przez 14 dni” Cię nie dotyczy (dotyczy kont osobistych).
+
+---
+
+## 2. Co jest wymagane od wydawcy (od Ciebie)
+
+| Wymaganie | Szczegóły | Jadłoplan |
+|---|---|---|
+| Konto dewelopera | Opłata jednorazowa, weryfikacja tożsamości, telefon i e-mail kontaktowy. | Konto firmowe, opłata zapłacona, czeka na weryfikację. |
+| Konto organizacji dla aplikacji zdrowotnych | Google wymaga konta organizacji dla aplikacji zdrowotnych (medycznych i badawczych), finansowych, VPN i rządowych. Organizacja potrzebuje numeru **D-U-N-S**. | Masz konto firmowe i DUNS. ✅ |
+| Status przedsiębiorcy (trader) | W UE trzeba zadeklarować, czy jesteś przedsiębiorcą. Przedsiębiorca ma dane kontaktowe widoczne w sklepie. Od listopada 2026 deklaracja jest wymagana. | Zadeklarowany. ✅ |
+| Weryfikacja deweloperów Androida | Rejestracja nazwy pakietu (`pl.aiexpertlab.jadloplan`). Na razie obowiązuje w Brazylii, Indonezji, Singapurze i Tajlandii, później w innych krajach. | Zrobić, gdy Play Console o to poprosi. |
+| Testy zamknięte przed produkcją | **Tylko konta osobiste** założone po 13.11.2023: minimum 12 testerów przez 14 dni bez przerwy. Testy wewnętrzne nie mają wymogów. | Konto firmowe, wymóg nie powinien obowiązywać. Sprawdź na Panelu, czy nie ma takiego zadania. |
+| Jedno konto, bez handlu kontami | Nie wolno kupować ani sprzedawać kont. Przeniesienie aplikacji tylko oficjalną drogą. | – |
+| Odpowiedzialność za SDK | Odpowiadasz za biblioteki w aplikacji (np. RevenueCat): jakie dane zbierają i jakich uprawnień używają. | Pamiętać przy wersji 2. |
+
+---
+
+## 3. Co aplikacja MUSI mieć przed publikacją
+
+W Play Console to sekcja **Treść aplikacji** (App content) plus wpis w sklepie.
+
+- **Polityka prywatności** – publiczny link (nie PDF, nie zablokowany regionalnie, nie do edycji przez innych), podany w Play Console **i** dostępny w aplikacji. Ma opisywać, jakie dane są zbierane, po co i komu przekazywane, oraz jak je usunąć.
+- **Bezpieczeństwo danych** (Data safety) – formularz o danych. Musi zgadzać się z polityką prywatności. Wymagany na ścieżkach testów zamkniętych, otwartych i produkcji (nie dla samych testów wewnętrznych).
+- **Deklaracja aplikacji zdrowotnych** – obowiązkowa dla każdej aplikacji, także bez funkcji zdrowotnych.
+- **Ocena treści** – kwestionariusz IARC. Bez oceny aplikację można usunąć. Kłamstwo w kwestionariuszu grozi zawieszeniem.
+- **Grupa docelowa i treści** – wiek odbiorców. Jeśli wybierzesz dzieci, wchodzą ostre zasady programu Rodzina (rozdział 10).
+- **Reklamy** – deklaracja „zawiera / nie zawiera reklam”.
+- **Dostęp do aplikacji** – jeśli część funkcji wymaga logowania, trzeba dać Google dane do testów. Jadłoplan nie ma logowania.
+- **Usuwanie konta** – pytanie, czy aplikacja pozwala założyć konto (rozdział 7).
+- **Docelowy poziom API** – od 31.08.2026 nowe aplikacje i aktualizacje muszą celować w **Android 16 (API 36)** lub wyżej. Istniejące aplikacje poniżej API 35 przestają być widoczne dla nowych użytkowników nowszych Androidów.
+- **Format** – plik `.aab` podpisany kluczem przesyłania, z unikalnym numerem wersji (versionCode) przy każdej aktualizacji.
+
+---
+
+## 4. Czego aplikacja NIE MOŻE zawierać
+
+- **Treści zakazane** – przemoc, mowa nienawiści, treści seksualne, nękanie, nielegalne działania, niebezpieczne produkty, fałszywe informacje szkodzące zdrowiu.
+- **Podszywania się** – pod inną firmę, aplikację, markę lub osobę. Ikona i nazwa nie mogą sugerować związku z kimś, z kim go nie ma.
+- **Cudzej własności intelektualnej** – zdjęć, przepisów, logo sklepów i tekstów bez prawa do nich. Uwaga na zdjęcia potraw i logotypy sieci (Lidl, Biedronka) w grafikach sklepu.
+- **Oszustwa i wprowadzania w błąd** – funkcji, które nie działają tak, jak opisano, ukrytych funkcji, fałszywych przycisków.
+- **Złośliwego kodu** i nadużyć urządzenia – samodzielnej aktualizacji poza Google Play, pobierania kodu wykonywalnego z zewnątrz, instalowania innych aplikacji bez zgody, WebView z mostem JavaScript ładującego niezaufane treści.
+- **Spamu i braku funkcji** – aplikacja musi działać stabilnie i dawać realną wartość. Nie może być samą „opakowaną stroną internetową” bez własnych funkcji, powieleniem innej aplikacji ani się zawieszać.
+- **Wprowadzających w błąd twierdzeń zdrowotnych** – szczegóły w rozdziale 5.
+
+---
+
+## 5. Aplikacje zdrowotne i dietetyczne (najważniejsze dla Jadłoplanu)
+
+- Zakazane są funkcje zdrowotne wprowadzające w błąd lub szkodliwe oraz twierdzenia typu „schudniesz 10 kg w tydzień”, „leczy cukrzycę”.
+- Aplikacja, która **nie jest wyrobem medycznym**, musi mieć w **opisie w sklepie** zastrzeżenie, że nie jest wyrobem medycznym i nie diagnozuje, nie leczy, nie wyleczy ani nie zapobiega chorobom, oraz zachętę do konsultacji z lekarzem lub specjalistą.
+- Wyroby medyczne muszą być zadeklarowane jako takie i mieć dowód dopuszczenia. Jadłoplan nim nie jest i nie powinien tak się reklamować.
+- Jeśli aplikacja wymaga zewnętrznego sprzętu (np. wagi Bluetooth), trzeba to napisać w opisie. Jadłoplan nie wymaga.
+- Nie wolno sprzedawać leków na receptę ani promować niezatwierdzonych substancji (np. „cudownych” suplementów).
+- **Deklaracja aplikacji zdrowotnych**: zaznacz funkcje, które aplikacja ma. Dla Jadłoplanu najpewniej będzie to kategoria związana z **odżywianiem i kontrolą masy ciała** (plan posiłków, kalorie, pomiary wagi). Nie zaznaczaj funkcji medycznych.
+- Wartości odżywcze i kalkulator kalorii warto podpisać jako orientacyjne. Jadłoplan już to robi.
+
+---
+
+## 6. Płatności i subskrypcje
+
+**Płatności**
+- Zakup treści cyfrowych, funkcji Premium i subskrypcji w aplikacji z Google Play **musi** iść przez **Google Play Billing**. Wyjątek: towary i usługi fizyczne, darowizny, płatności między osobami.
+- Nie wolno kierować użytkownika do innej metody płatności (link do strony z płatnością, kod rabatowy na zewnątrz itp.).
+- Funkcje „tylko testowe”, które włączają Premium bez płatności, nie mogą trafić do wersji sklepowej.
+
+**Subskrypcje**
+- Przed zakupem jasno: **cena, okres rozliczenia i automatyczne odnawianie**.
+- Okres próbny: jasno, **kiedy i jak** zamienia się w płatny i ile wtedy kosztuje.
+- Użytkownik musi łatwo **anulować**: w aplikacji albo przez link do Centrum subskrypcji Google Play.
+- Subskrypcja musi dawać stałą, powtarzalną wartość (nie może to być jednorazowa funkcja w abonamencie).
+- Od **27.01.2027**: zniżki zależne od uprawnień (np. studenckie) muszą opisywać warunki, sposób weryfikacji i cenę po utracie zniżki.
+- Usunięcie aplikacji ze sklepu anuluje subskrypcje bez zwrotu pieniędzy, dlatego warto unikać naruszeń.
+
+---
+
+## 7. Dane użytkownika, prywatność i usuwanie konta
+
+- Zbieraj tylko dane potrzebne do działania aplikacji. Nie sprzedawaj danych osobowych i wrażliwych.
+- Dane wysyłane z telefonu tylko przez **HTTPS**.
+- Jeśli aplikacja zbiera dane wrażliwe lub prosi o uprawnienia, najpierw musi pokazać **wyraźną informację w aplikacji** i uzyskać zgodę (kliknięcie „Zgadzam się”), a dopiero potem pytać systemowo.
+- **Usuwanie konta**: jeśli w aplikacji da się założyć konto, trzeba dać możliwość jego usunięcia **w aplikacji** i **przez stronę internetową** (link w Play Console). Usunięcie konta ma usunąć dane, a nie tylko je „zamrozić”. Jadłoplan nie ma kont, więc odpowiadasz, że aplikacja nie pozwala tworzyć kont.
+- **Bezpieczeństwo danych**: opisz, czy dane są zbierane, udostępniane, szyfrowane i czy użytkownik może poprosić o ich usunięcie. Formularz obejmuje też dane zbierane przez biblioteki (SDK).
+  - Wersja 1 (bez RevenueCat): aplikacja nie zbiera ani nie przesyła danych, wszystko jest w telefonie.
+  - Wersja 2 (z RevenueCat): trzeba zadeklarować przynajmniej **historię zakupów** i **identyfikator aplikacji/użytkownika** przetwarzane przez RevenueCat do obsługi subskrypcji. Polityka prywatności już o tym wspomina.
+
+---
+
+## 8. Reklamy
+
+Jadłoplan nie ma reklam, więc wystarczy deklaracja „nie zawiera reklam”. Gdybyś je kiedyś dodał:
+- reklamy nie mogą udawać elementów systemu ani mieć fałszywych przycisków zamykania,
+- nie mogą pojawiać się poza aplikacją ani na ekranie blokady,
+- żadnych niespodziewanych reklam pełnoekranowych, a każdą trzeba móc zamknąć po maksymalnie 15 sekundach,
+- reklamy muszą pasować do oceny treści aplikacji,
+- trzeba zmienić deklarację w Play Console i formularz Bezpieczeństwa danych (identyfikator reklamowy).
+
+---
+
+## 9. Wpis w sklepie (metadane, grafiki)
+
+- **Nazwa**: maks. **30 znaków**. **Krótki opis**: maks. **80 znaków**. **Pełny opis**: maks. **4000 znaków**.
+- Bez haseł o cenie i promocjach („za darmo”, „-50%”), bez rankingów („nr 1”, „najlepsza”), bez wielkich liter i emoji dla przyciągnięcia uwagi, bez upychania słów kluczowych.
+- Bez anonimowych opinii i „recenzji” użytkowników.
+- Opis i grafiki muszą pokazywać prawdziwą aplikację i jej faktyczne funkcje. Jeśli coś jest w Premium, warto to zaznaczyć.
+- Ikona i grafika nie mogą naśladować innych produktów ani sugerować oficjalnego związku (np. z Google czy siecią sklepów).
+- Wpis musi być odpowiedni dla każdego odbiorcy, niezależnie od oceny treści.
+- Grafiki (wymagania z Play Console): ikona **512×512 PNG**, grafika promocyjna **1024×500**, zrzuty ekranu telefonu – od **2 do 8**. Zrzuty z tekstem przygotuj osobno dla każdego języka wpisu.
+
+---
+
+## 10. Dzieci i program Rodzina
+
+Dotyczy tylko, jeśli w grupie docelowej zaznaczysz dzieci. Wtedy: tylko certyfikowane SDK reklamowe, brak reklam spersonalizowanych, zakaz przesyłania identyfikatorów urządzenia i lokalizacji, neutralna bramka wieku itd. **Dla Jadłoplanu zaznacz grupę docelową 18+** (lub 16+), bo to aplikacja dietetyczna z subskrypcją dla dorosłych.
+
+---
+
+## 11. Nadchodzące terminy (stan 1.12.2026)
+
+| Data | Co się zmienia | Czy dotyczy Jadłoplanu |
+|---|---|---|
+| minęło: 31.08.2026 | Nowe aplikacje i aktualizacje muszą celować w API 36. | Tak, spełnione. |
+| 27.01.2027 | Zniżki subskrypcji zależne od uprawnień muszą mieć opisane warunki. Zmiany w uprawnieniach do kontaktów, lokalizacji i rejestru połączeń. | Tylko jeśli dodasz np. zniżkę studencką. |
+| luty 2027 | Wymagania jakości (pamięć, optymalizacja kodu) zapowiedziane w październiku 2026. | Sprawdzić przy aktualizacji. |
+| 14.04.2027 | Zasady dla AppFunctions (funkcje dla asystentów AI). | Nie. |
+| 25.08.2027 | Deklaracje dla uprawnień do sieci lokalnej i zarządzania kontaktami. | Nie. |
+| zwykle sierpień 2027 | Najpewniej kolejny wymóg API (Android 17, API 37). | Tak, podnieść targetSdk w 2027. |
+
+---
+
+## 12. Co, jeśli Google odrzuci aplikację
+
+- **Odrzucenie** – poprawiasz i wysyłasz ponownie. Poprzednia wersja (jeśli była) zostaje w sklepie.
+- **Usunięcie** – aplikacja znika, subskrypcje są anulowane bez zwrotu.
+- **Zawieszenie** – liczy się jako „ostrzeżenie” dla konta. Kilka takich może zakończyć się blokadą konta.
+- Szczegóły zawsze są w e-mailu od Google i w skrzynce Play Console, a stan widać w **Play Console > Stan zasad**.
+- Na każdą decyzję przysługuje jedno odwołanie (odpowiedzi tylko po angielsku, chińsku, japońsku lub koreańsku).
+- Weryfikacja nowej aplikacji trwa zwykle do 7 dni, czasem dłużej.
+
+---
+
+## 13. Checklista dla Jadłoplanu
+
+Legenda: ✅ gotowe · ⚠️ do poprawy · ⬜ do zrobienia w Play Console
+
+**Konto i wydawca**
+- ✅ Konto firmowe, DUNS, opłata, status przedsiębiorcy.
+- ⬜ Zakończona weryfikacja tożsamości Google.
+- ⬜ Weryfikacja strony aiexpertlab.pl i telefonu (jeśli Play Console prosi).
+- ⬜ Rejestracja nazwy pakietu `pl.aiexpertlab.jadloplan` w weryfikacji deweloperów (gdy będzie wymagana).
+
+**Aplikacja (kod)**
+- ✅ `targetSdkVersion = 36` (`android/variables.gradle`).
+- ✅ Jedyne uprawnienie: INTERNET. Brak lokalizacji, kontaktów, aparatu.
+- ✅ Link do polityki prywatności w aplikacji (Profil).
+- ✅ Zastrzeżenie w aplikacji: wartości orientacyjne, nie zastępuje porady lekarza ani dietetyka.
+- ⚠️ **Tryb testowy Premium**: teraz przycisk „79,99 zł / rok” w aplikacji na Androida włącza Premium za darmo z komunikatem „Tryb testowy”. Przed wysłaniem do sklepu trzeba wybrać jedno:
+  - (a) podłączyć Google Play Billing (RevenueCat) jeszcze w wersji 1, albo
+  - (b) w wersji 1 ukryć ekran zakupu i ceny, a wszystkie funkcje dać za darmo albo zostawić je zablokowane z napisem „wkrótce”.
+  Pokazywanie cen i darmowe włączanie Premium jest niezgodne z zasadami płatności i może skończyć się odrzuceniem.
+- ⬜ Przy wersji z płatnościami: na ekranie zakupu cena, okres, automatyczne odnawianie, warunki 7 dni próbnych i link „Zarządzaj subskrypcją” do Google Play. Obecny tekst („7 dni za darmo, potem płatność przez Google Play. Anulujesz w dowolnej chwili w Google Play.”) to dobry początek, dopisać „subskrypcja odnawia się automatycznie”.
+
+**Wpis w sklepie** (`sklep/teksty-do-sklepu.md`)
+- ✅ Nazwa „Jadłoplan – dieta i zakupy” (26 znaków), krótki opis (72 znaki).
+- ✅ Ikona 512×512, grafika 1024×500, 6 zrzutów ekranu.
+- ⚠️ Dopisać do pełnego opisu zdanie: „Jadłoplan nie jest wyrobem medycznym i nie służy do diagnozowania, leczenia ani zapobiegania chorobom. Przed zmianą diety skonsultuj się z lekarzem lub dietetykiem.”
+- ⚠️ Usunąć z opisu linijkę z ceną („9,99 zł miesięcznie albo 79,99 zł rocznie. 7 dni za darmo.”). Ceny i okres próbny Google pokazuje sam, a hasła cenowe w opisie mogą zostać uznane za promocyjne. Jeśli wybierzesz wariant (b) powyżej, sekcję PREMIUM też trzeba opisać jako „wkrótce” albo usunąć.
+- ⬜ Sprawdzić, czy zrzuty ekranu nie pokazują logo sklepów (Lidl, Biedronka) ani cudzych zdjęć.
+
+**Play Console > Treść aplikacji**
+- ⬜ Polityka prywatności: `https://damianpkorecki-tech.github.io/jadloplan/polityka-prywatnosci.html` (najpierw włączyć GitHub Pages: main, /docs, i sprawdzić, że strona się otwiera).
+- ⬜ Dostęp do aplikacji: „Wszystkie funkcje są dostępne bez ograniczeń”. (Przy Premium z płatnościami: opisać, że funkcje Premium są za subskrypcją.)
+- ⬜ Reklamy: „Nie, aplikacja nie zawiera reklam”.
+- ⬜ Ocena treści: kwestionariusz IARC, kategoria „Wszystkie pozostałe typy aplikacji”, e-mail kontakt@aiexpertlab.pl. Brak przemocy, hazardu, treści dla dorosłych, interakcji między użytkownikami.
+- ⬜ Grupa docelowa: 18+ (bez dzieci).
+- ⬜ Bezpieczeństwo danych: wersja 1 – „nie zbiera ani nie udostępnia danych”. Wersja 2 – dopisać dane przetwarzane przez RevenueCat.
+- ⬜ Usuwanie konta: „aplikacja nie pozwala tworzyć kont”.
+- ⬜ Deklaracja aplikacji zdrowotnych: funkcje odżywiania i kontroli masy ciała, bez funkcji medycznych.
+- ⬜ Aplikacje rządowe, usługi finansowe, aplikacje z wiadomościami: „nie”.
+- ⬜ Kategoria: Zdrowie i fitness. Dane kontaktowe: kontakt@aiexpertlab.pl, strona aiexpertlab.pl.
+
+**Wydanie**
+- ⬜ Najpierw test wewnętrzny (do 100 testerów, bez weryfikacji), potem produkcja.
+- ⬜ Każda aktualizacja: wyższy versionCode, ten sam klucz przesyłania.
+- ⬜ Po wysłaniu sprawdzać **Play Console > Stan zasad** i skrzynkę odbiorczą.
+
+---
+
+## 14. Źródła
+
+Oficjalne strony Google (sprawdzone 1.12.2026):
+
+- Stan zasad w Play Console: https://google.play/business/policystatus/
+- Centrum zasad dla deweloperów: https://play.google/developer-content-policy/
+- Terminy zmian w zasadach: https://developer.android.com/distribute/play-policies
+- Przygotowanie aplikacji do weryfikacji (Treść aplikacji): https://support.google.com/googleplay/android-developer/answer/9859455
+- Wymagania dotyczące kont Play Console: https://support.google.com/googleplay/android-developer/answer/10788890
+- Testy dla nowych kont osobistych (12 testerów / 14 dni): https://support.google.com/googleplay/android-developer/answer/14151465
+- Docelowy poziom API: https://support.google.com/googleplay/android-developer/answer/11926878
+- Treści i usługi zdrowotne: https://support.google.com/googleplay/android-developer/answer/16679511
+- Deklaracja aplikacji zdrowotnych: https://support.google.com/googleplay/android-developer/answer/14738291
+- Płatności: https://support.google.com/googleplay/android-developer/answer/9858738
+- Subskrypcje: https://support.google.com/googleplay/android-developer/answer/9900533
+- Subskrypcje ze zniżkami (od 27.01.2027): https://support.google.com/googleplay/android-developer/answer/18204939
+- Dane użytkownika: https://support.google.com/googleplay/android-developer/answer/10144311
+- Bezpieczeństwo danych: https://support.google.com/googleplay/android-developer/answer/10787469
+- Reklamy: https://support.google.com/googleplay/android-developer/answer/9857753
+- Rodziny (dzieci): https://support.google.com/googleplay/android-developer/answer/9893335
+- Oceny treści: https://support.google.com/googleplay/android-developer/answer/9859655
+- Nadużycia urządzeń i sieci: https://support.google.com/googleplay/android-developer/answer/16559646
+- Wpis w sklepie, dobre praktyki: https://support.google.com/googleplay/android-developer/answer/13393723
+- Zasady dotyczące metadanych: https://support.google.com/googleplay/android-developer/answer/9898842
+- Naruszenia zasad i odwołania: https://support.google.com/googleplay/android-developer/answer/2477981
+- Zmiany zasad z października 2026: https://support.google.com/googleplay/android-developer/answer/18100766
+- Zmiany zasad z lipca 2026: https://support.google.com/googleplay/android-developer/answer/17134731
+
+Uwaga: wymiary grafik w rozdziale 9 i kategoria w deklaracji zdrowotnej w rozdziale 5 pochodzą z ogólnych wymagań Play Console, a nie z pobranych stron. Sprawdź je w formularzu Play Console przy wypełnianiu.
