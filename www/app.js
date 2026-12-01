@@ -705,13 +705,14 @@ function viewWeights() {
 // Premium to jednorazowy zakup na zawsze (produkt w Play Console: „premium_na_zawsze”, 4,99 zł).
 // Zakup jest przypisany do konta Google, więc wraca po reinstalacji lub na nowym telefonie.
 const PREMIUM_PRICE_FALLBACK = '4,99 zł';
+const APP_VERSION = '1.0.4';
 const PRODUCTS_IAP = [
   { id: 'premium_na_zawsze', kind: 'once' },
 ];
 const TEST_BUILD = !window.Capacitor?.isNativePlatform?.() || window.JADLOPLAN_TEST === true; // przeglądarka albo APK do testów
 const Billing = {
-  ready: false, failed: false, busy: false,
-  store: null,
+  ready: false, failed: false, busy: false, started: false,
+  store: null, lastError: '', status: 'czekam na moduł płatności',
   products() { return this.store ? PRODUCTS_IAP.map(x => ({ ...x, p: this.store.get(x.id) })).filter(x => x.p && x.p.canPurchase !== undefined && x.p.offers?.length) : []; },
   owned() { return !!this.store && PRODUCTS_IAP.some(x => this.store.owned(x.id)); },
   sync() {
@@ -719,7 +720,9 @@ const Billing = {
     if (this.owned() && !S.premium) { S.premium = true; save(); render(); }
   },
   async init() {
-    const C = window.CdvPurchase; if (!C) { this.failed = true; return; }
+    if (this.started) return;
+    const C = window.CdvPurchase; if (!C) { this.failed = true; this.status = 'brak modułu płatności w tej wersji aplikacji'; return; }
+    this.started = true; this.status = 'łączę z Google Play';
     const { store, ProductType, Platform } = C; this.store = store;
     store.verbosity = C.LogLevel.WARNING;
     store.register(PRODUCTS_IAP.map(x => ({ id: x.id, type: x.kind === 'sub' ? ProductType.PAID_SUBSCRIPTION : ProductType.NON_CONSUMABLE, platform: Platform.GOOGLE_PLAY })));
@@ -728,13 +731,20 @@ const Billing = {
       .finished(() => { this.busy = false; this.sync(); if (S.premium) toast('Premium aktywne. Dziękujemy!'); })
       .productUpdated(() => { if (location.hash === '#premium') render(); })
       .receiptUpdated(() => this.sync());
-    store.error(e => { this.busy = false; if (e?.code !== C.ErrorCode.PAYMENT_CANCELLED) toast('Płatność nie powiodła się. Spróbuj ponownie.'); if (location.hash === '#premium') render(); });
+    store.error(e => {
+      this.lastError = `${e?.code ?? ''} ${e?.message ?? e ?? ''}`.trim();
+      const buying = this.busy; this.busy = false;
+      if (buying && e?.code !== C.ErrorCode.PAYMENT_CANCELLED) toast('Płatność nie powiodła się. Spróbuj ponownie.');
+      if (location.hash === '#premium') render();
+    });
     try {
       const errs = await store.initialize([Platform.GOOGLE_PLAY]);
       this.ready = true; this.failed = !!errs?.length && !this.products().length;
+      if (errs?.length) this.lastError = errs.map(e => `${e.code} ${e.message}`).join('; ');
+      this.status = 'połączono z Google Play';
       // Brak zakupu w Google Play nie zabiera Premium od razu (np. gdy telefon jest offline): tylko dodaje, gdy zakup jest.
       if (this.owned() && !S.premium) { S.premium = true; save(); render(); }
-    } catch { this.failed = true; }
+    } catch (e) { this.failed = true; this.lastError = String(e?.message || e); this.status = 'błąd połączenia z Google Play'; }
     if (location.hash === '#premium') render();
   },
   async buy(id) {
@@ -742,6 +752,20 @@ const Billing = {
     this.busy = true; render();
     const err = await x.p.getOffer().order();
     if (err) { this.busy = false; render(); }
+  },
+  async retry() {
+    if (!this.started) return this.init();
+    toast('Pytam Google Play ponownie…');
+    try { await this.store.update(); } catch (e) { this.lastError = String(e?.message || e); }
+    this.sync(); render();
+  },
+  // Krótki opis stanu płatności, żeby dało się ustalić, dlaczego zakup nie jest dostępny.
+  diag() {
+    const ids = PRODUCTS_IAP.map(x => x.id).join(', ');
+    const parts = [`Stan: ${this.status}`];
+    if (this.ready && !this.products().length) parts.push(`Google Play nie zwrócił produktu ${ids}`);
+    if (this.lastError) parts.push(`Błąd: ${this.lastError}`);
+    return parts.join(' · ');
   },
   async restore() {
     if (!this.store) return toast('Przywracanie działa w aplikacji z Google Play');
@@ -751,6 +775,8 @@ const Billing = {
   },
 };
 document.addEventListener('deviceready', () => Billing.init(), false);
+// Zapas: gdyby zdarzenie „deviceready” nie dotarło, startujemy po chwili, jeśli moduł płatności jest dostępny.
+setTimeout(() => { if (!Billing.started && window.CdvPurchase) Billing.init(); }, 4000);
 
 const offerPrice = x => x.p.pricing?.price || x.p.getOffer()?.pricingPhases?.[0]?.price || PREMIUM_PRICE_FALLBACK;
 function viewPremium() {
@@ -766,13 +792,19 @@ function viewPremium() {
     h += `<p class="tiny" style="text-align:center;margin:8px 0 0">Kupując, akceptujesz <a href="regulamin.html" target="_blank" rel="noopener">Regulamin</a> i zgadzasz się na natychmiastowe udostępnienie Premium. Przyjmujesz do wiadomości, że tracisz wtedy prawo odstąpienia od umowy. Zwrot możesz zgłosić w Google Play.</p>`;
   } else {
     h += `<div class="plans"><div class="plan" style="cursor:default"><b>${PREMIUM_PRICE_FALLBACK}</b><span class="tiny">jednorazowo, na zawsze</span></div></div>`;
-    h += `<p class="tiny" style="text-align:center;margin:10px 0 0">${Billing.store && !Billing.ready ? 'Łączę się z Google Play…' : 'Zakup jest możliwy w aplikacji pobranej z Google Play.'}</p>`;
+    const native = !!window.Capacitor?.isNativePlatform?.();
+    const msg = !native ? 'Zakup jest możliwy w aplikacji na Androida pobranej z Google Play.'
+      : Billing.store && !Billing.ready ? 'Łączę się z Google Play…'
+      : 'Google Play nie udostępnił jeszcze zakupu. Sprawdź internet i spróbuj ponownie. Jeśli aplikacja nie jest zainstalowana ze Sklepu Play, zakup nie zadziała.';
+    h += `<p class="tiny" style="text-align:center;margin:10px 0 0">${msg}</p>`;
+    if (native) h += `<button class="btn ghost block" id="retry" style="margin-top:10px">Spróbuj ponownie</button><p class="tiny muted" style="text-align:center;margin:8px 0 0;word-break:break-word">${esc(Billing.diag())} · wersja ${esc(APP_VERSION)}</p>`;
   }
   if (!isPremium()) h += `<button class="btn ghost block" id="restore" style="margin-top:14px">Przywróć zakupy</button><p class="tiny" style="text-align:center;margin:6px 0 0">Kupiłeś już Premium? Zakup jest przypisany do Twojego konta Google, więc działa też po zmianie telefonu.</p>`;
   if (TEST_BUILD) h += `<hr class="sep" style="margin:22px 0 12px"><div class="tiny" style="text-align:center">Wersja testowa (nie trafia do sklepu)</div><button class="btn ghost block" id="testtoggle" style="margin-top:8px">${isPremium() ? 'Wyłącz' : 'Włącz'} Premium testowo</button>`;
   view.innerHTML = h;
   view.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => Billing.buy(b.dataset.buy));
   const r = view.querySelector('#restore'); if (r) r.onclick = () => Billing.restore();
+  const rt = view.querySelector('#retry'); if (rt) rt.onclick = () => Billing.retry();
   const t = view.querySelector('#testtoggle'); if (t) t.onclick = () => { S.premium = !S.premium; save(); toast(S.premium ? 'Tryb testowy: Premium włączone' : 'Tryb testowy: Premium wyłączone'); render(); };
 }
 
