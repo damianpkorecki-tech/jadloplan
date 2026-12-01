@@ -407,3 +407,28 @@ li.ing > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .lk svg { width: 18px; height: 18px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
 .lockedcard .nm, .pick.locked b { color: var(--ink-2); }
 .pick.locked { color: inherit; text-decoration: none; background: var(--surface-2); }
+
+/* ---------- motywy kolorystyczne (zielony jest domyślny w :root) ---------- */
+:root[data-theme="morski"] { --accent: #1f6a8a; --accent-soft: #d7e9f1; --bg: #f2f5f6; --surface-2: #e6edf0; --line: #d9e2e6; }
+:root[data-theme="pomaranczowy"] { --accent: #b9551f; --accent-soft: #f8e2d3; --bg: #f8f3ee; --surface-2: #f0e7de; --line: #e8dccf; --warm: #a8641a; --warm-soft: #f5e6cf; }
+:root[data-theme="sliwkowy"] { --accent: #7a3f73; --accent-soft: #efdfec; --bg: #f6f2f5; --surface-2: #ece4ea; --line: #e2d7df; }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="morski"] { --accent: #6cc0e3; --accent-ink: #0b1a21; --accent-soft: #1d3440; --bg: #131a1d; --surface: #1b2428; --surface-2: #232e33; --line: #2e3b41; }
+  :root[data-theme="pomaranczowy"] { --accent: #f09a62; --accent-ink: #21120a; --accent-soft: #3e2a1e; --bg: #1a1613; --surface: #241e1a; --surface-2: #2d2520; --line: #3a312a; --warm: #e8b25e; --warm-soft: #3a3020; }
+  :root[data-theme="sliwkowy"] { --accent: #d494cb; --accent-ink: #1f0f1c; --accent-soft: #3a2537; --bg: #181418; --surface: #221c22; --surface-2: #2b232a; --line: #392f37; }
+}
+.themes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.themebtn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.themebtn i { width: 22px; height: 22px; border-radius: 50%; flex: none; }
+.themebtn.on { border-color: var(--ink); }
+.mealrow { display: flex; align-items: center; gap: 8px; }
+.mealrow input { flex: 1; min-width: 0; }
+.mealrow .pill { white-space: nowrap; }
+.card.alert { background: #fbe4e1; border-color: transparent; box-shadow: none; color: #5a1d17; }
+.card.alert .small { color: #6d2a22; }
+.card.note { background: var(--surface-2); border-color: transparent; box-shadow: none; }
+.kwarn { margin: 6px 0 4px; padding: 6px 10px; border-radius: 10px; background: #fbe4e1; color: #7a2219; font-size: 13px; font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  .card.alert, .kwarn { background: #3d201c; color: #f6c9c2; }
+  .card.alert .small { color: #eab3aa; }
+}
