@@ -9,6 +9,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -49,3 +52,15 @@ jobs:
           name: jadloplan-${{ env.V }}-aab
           path: jadloplan-*-niepodpisany.aab
           retention-days: 30
+
+      - name: Publikacja w GitHub Release „do-sklepu” (stały link do pobrania)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "jadloplan-$V-niepodpisany.aab" jadloplan-niepodpisany.aab
+          gh release delete do-sklepu --cleanup-tag -y || true
+          gh release create do-sklepu jadloplan-niepodpisany.aab \
+            --target "$GITHUB_SHA" \
+            --title "Jadłoplan $V – plik .aab do podpisania i wgrania do Google Play" \
+            --notes "Wersja $V. Plik bez podpisu: podpisz go swoim kluczem wg sklep/podpisanie-aab.md. Zbudowano $(TZ=Europe/Warsaw date '+%d.%m.%Y %H:%M') z $(echo $GITHUB_SHA | cut -c1-7)."
