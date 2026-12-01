@@ -16,8 +16,17 @@ const MEAL_NAMES = {
   3: ['Śniadanie', 'Obiad', 'Kolacja'],
   4: ['Śniadanie', 'II śniadanie', 'Obiad', 'Kolacja'],
   5: ['Śniadanie', 'II śniadanie', 'Obiad', 'Podwieczorek', 'Kolacja'],
-  6: ['Śniadanie', 'II śniadanie', 'Obiad', 'Podwieczorek', 'Kolacja', 'Przekąska'],
 };
+// Jaka część dziennych kalorii przypada na każdy posiłek (im mniej posiłków, tym większe porcje).
+const MEAL_SHARE = {
+  2: [0.45, 0.55],
+  3: [0.30, 0.40, 0.30],
+  4: [0.25, 0.15, 0.35, 0.25],
+  5: [0.25, 0.10, 0.35, 0.10, 0.20],
+};
+const MIN_MEALS = 2, MAX_MEALS = 5;
+const PORTION_MIN = 0.5, PORTION_MAX = 2.5;  // granice automatycznej wielkości porcji
+const THEMES = [['zielony', 'Zielony', '#2f6b4f'], ['morski', 'Morski', '#1f6a8a'], ['pomaranczowy', 'Pomarańczowy', '#c2622d'], ['sliwkowy', 'Śliwkowy', '#7a3f73']];
 const STORE_PRESETS = ['Biedronka', 'Lidl', 'Kaufland', 'Auchan', 'Carrefour', 'Dino', 'Netto', 'Żabka', 'Targ / warzywniak'];
 const ACTIVITY = [[1.2, 'Mało ruchu (praca siedząca)'], [1.375, 'Lekki ruch (1–3 treningi w tyg.)'], [1.55, 'Średni (3–5 treningów)'], [1.725, 'Duży (codzienny trening)']];
 const GOALS = [[-0.15, 'Chcę schudnąć'], [0, 'Chcę utrzymać wagę'], [0.1, 'Chcę przytyć']];
@@ -42,7 +51,7 @@ function defaults() {
     v: 1, onboarded: false, premium: false,
     settings: {
       meals: MEAL_NAMES[3].slice(), shopDays: [1, 4], cookDays: [0, 3], stores: ['Lidl'], catStore: {},
-      kcal: 2000, sex: 'm', profile: { age: 35, weight: 80, height: 178, act: 1.375, goal: 0 },
+      kcal: 2000, sex: 'm', autoPortions: true, theme: 'zielony', profile: { age: 35, weight: 80, height: 178, act: 1.375, goal: 0 },
     },
     products: {}, prodStore: {}, recipes: {}, plan: {}, eaten: {}, shop: {}, extra: {}, weights: {},
   };
@@ -56,6 +65,14 @@ if ((S.samplesV || 0) < SAMPLES_V) {
   const known = new Set(S.knownSamples || []);
   SAMPLES.forEach(r => { if (!known.has(r.id) && !S.recipes[r.id]) S.recipes[r.id] = { ...r, sample: true }; known.add(r.id); });
   S.knownSamples = [...known]; S.samplesV = SAMPLES_V;
+}
+// Uzupełnienie ustawień ze starszych wersji: liczba posiłków 2–5, porcje dopasowane do celu, motyw.
+{
+  const st = S.settings;
+  if (st.meals.length > MAX_MEALS) st.meals = st.meals.slice(0, MAX_MEALS);
+  if (st.meals.length < MIN_MEALS) st.meals = MEAL_NAMES[3].slice();
+  st.autoPortions ??= true;
+  st.theme ??= 'zielony';
 }
 let saveTimer;
 function save() {
@@ -118,13 +135,42 @@ function setEntry(k, i, val) {
 }
 const isCookDay = d => set().cookDays.includes(d.getDay());
 const isShopDay = d => set().shopDays.includes(d.getDay());
+// Ile kcal powinien mieć dany posiłek, żeby dzień sumował się do celu.
+const mealTarget = i => Math.round(set().kcal * (MEAL_SHARE[meals().length] || [])[i] || set().kcal / meals().length);
+// Wielkość porcji (1 = jedna porcja z przepisu). Przy włączonym dopasowaniu porcja rośnie lub maleje do celu kcal posiłku.
+function portionF(e, i) {
+  const r = e && recipe(e.r); if (!r) return 1;
+  if (!set().autoPortions) return e.n || 1;
+  const base = perPortion(r).kcal;
+  if (!base) return 1;
+  const f = Math.min(PORTION_MAX, Math.max(PORTION_MIN, mealTarget(i) / base));
+  return Math.round(f * 10) / 10;
+}
+const mealN = (e, i) => scaleN(perPortion(recipe(e.r)), portionF(e, i));
 function dayN(k) {
-  return sumN(meals().map((_, i) => entry(k, i)).filter(e => e && recipe(e.r)).map(e => scaleN(perPortion(recipe(e.r)), e.n || 1)));
+  return sumN(meals().map((_, i) => [entry(k, i), i]).filter(([e]) => e && recipe(e.r)).map(([e, i]) => mealN(e, i)));
 }
 function eatenN(k) {
   const ea = S.eaten[k] || [];
-  return sumN(meals().map((_, i) => ea[i] && entry(k, i)).filter(e => e && recipe(e.r)).map(e => scaleN(perPortion(recipe(e.r)), e.n || 1)));
+  return sumN(meals().map((_, i) => [ea[i] && entry(k, i), i]).filter(([e]) => e && recipe(e.r)).map(([e, i]) => mealN(e, i)));
 }
+const filledCount = k => meals().filter((_, i) => { const e = entry(k, i); return e && recipe(e.r); }).length;
+// Ostrzeżenie, gdy zaplanowane dania nie dają dziennego minimum (90% celu) albo wyraźnie go przekraczają.
+function kcalWarning(k, compact) {
+  const n = dayN(k); const target = set().kcal; const filled = filledCount(k); const all = meals().length;
+  if (!filled) return '';
+  const low = n.kcal < target * 0.9, high = n.kcal > target * 1.15;
+  if (filled < all) {
+    if (compact) return '';
+    return `<div class="card note row"><div class="emo">🍽️</div><div class="grow"><b>Uzupełnij posiłki</b><div class="small muted">Wybrano ${filled} z ${all}. Brakuje jeszcze ok. ${r0(Math.max(0, target - n.kcal))} kcal do celu ${target} kcal.</div></div></div>`;
+  }
+  if (low) return compact ? `<div class="kwarn">⚠️ Za mało kalorii: ${r0(n.kcal)} z ${target} kcal. Wybierz bardziej kaloryczne dania.</div>`
+    : `<div class="card alert row"><div class="emo">⚠️</div><div class="grow"><b>Za mało kalorii</b><div class="small">Plan dnia daje ${r0(n.kcal)} kcal, a Twoje minimum to ok. ${r0(target * 0.9)} kcal (cel ${target}). Wybierz inne, bardziej kaloryczne dania.</div></div></div>`;
+  if (high) return compact ? `<div class="kwarn">⚠️ Za dużo kalorii: ${r0(n.kcal)} z ${target} kcal.</div>`
+    : `<div class="card alert row"><div class="emo">⚠️</div><div class="grow"><b>Za dużo kalorii</b><div class="small">Plan dnia daje ${r0(n.kcal)} kcal przy celu ${target} kcal. Wybierz lżejsze dania.</div></div></div>`;
+  return '';
+}
+const portionTxt = f => `${fmt(f)} ${f === 1 ? 'porcja' : f < 1 || f % 1 ? 'porcji' : plural(f, 'porcja', 'porcje', 'porcji')}`;
 function defaultDays(d) {
   if (!isCookDay(d) || set().cookDays.length < 2) return isCookDay(d) && set().cookDays.length === 1 ? 7 : 1;
   for (let i = 1; i <= 7; i++) if (isCookDay(addDays(d, i))) return i;
@@ -173,7 +219,7 @@ function buildList(start) {
       const e = entry(k, i); const r = e && recipe(e.r);
       if (!r) return;
       any = true;
-      const f = (e.n || 1) / Math.max(1, r.portions || 1);
+      const f = portionF(e, i) / Math.max(1, r.portions || 1);
       r.items.forEach(([pid, g]) => { need[pid] = (need[pid] || 0) + g * f; });
     });
     if (any) days.push(d);
@@ -254,9 +300,9 @@ function renderSheet() {
     .sort((a, b) => isLocked(a) - isLocked(b) || (a.tag === meals()[sheet.i] ? -1 : 0) - (b.tag === meals()[sheet.i] ? -1 : 0) || a.name.localeCompare(b.name, 'pl'));
   el.innerHTML = `<div class="backdrop" data-act="close"></div>
   <div class="sheet" role="dialog" aria-label="Wybierz danie">
-    <div class="row between"><div><div class="tiny">${esc(dayLabel(d))}</div><h2>${esc(meals()[sheet.i])}</h2></div><button class="iconbtn" data-act="close" aria-label="Zamknij">${I.x}</button></div>
+    <div class="row between"><div><div class="tiny">${esc(dayLabel(d))}${set().autoPortions ? ` · cel posiłku ok. ${mealTarget(sheet.i)} kcal` : ''}</div><h2>${esc(meals()[sheet.i])}</h2></div><button class="iconbtn" data-act="close" aria-label="Zamknij">${I.x}</button></div>
     <input id="pq" placeholder="Szukaj przepisu…" value="${esc(sheet.q)}" style="margin-top:12px">
-    <div class="picklist">${list.map(r => { const n = perPortion(r); return isLocked(r) ? `<a class="pick locked" href="#premium"><span class="grow"><b>${esc(r.name)}</b><span class="tiny">${r0(n.kcal)} kcal · przepis Premium</span></span><span class="lk">${I.lock}</span></a>` : `<button class="pick ${sheet.r === r.id ? 'on' : ''}" data-pick="${r.id}"><span class="grow"><b>${esc(r.name)}</b><span class="tiny">${r0(n.kcal)} kcal · ${r0(n.b)} g białka / porcja</span></span>${sheet.r === r.id ? '<span class="pill ok">wybrane</span>' : ''}</button>`; }).join('') || '<div class="empty small">Brak przepisów. <a href="#przepis-edycja/new">Dodaj pierwszy</a></div>'}</div>
+    <div class="picklist">${list.map(r => { const n = perPortion(r); return isLocked(r) ? `<a class="pick locked" href="#premium"><span class="grow"><b>${esc(r.name)}</b><span class="tiny">${r0(n.kcal)} kcal · przepis Premium</span></span><span class="lk">${I.lock}</span></a>` : `<button class="pick ${sheet.r === r.id ? 'on' : ''}" data-pick="${r.id}"><span class="grow"><b>${esc(r.name)}</b><span class="tiny">${set().autoPortions ? (() => { const f = portionF({ r: r.id }, sheet.i); return `${r0(n.kcal * f)} kcal · ${portionTxt(f)}${f >= PORTION_MAX && n.kcal * f < mealTarget(sheet.i) * 0.85 ? ' · za mało kcal' : ''}`; })() : `${r0(n.kcal)} kcal · ${r0(n.b)} g białka / porcja`}</span></span>${sheet.r === r.id ? '<span class="pill ok">wybrane</span>' : ''}</button>`; }).join('') || '<div class="empty small">Brak przepisów. <a href="#przepis-edycja/new">Dodaj pierwszy</a></div>'}</div>
     <div class="row between" style="margin-top:12px">
       <div><b>Na ile dni?</b><div class="tiny">${isCookDay(d) ? 'Dzień gotowania: porcje wypełnią kolejne dni' : 'To samo danie w kolejnych dniach'}</div></div>
       <div class="stepper"><button class="iconbtn" data-act="minus" aria-label="Mniej">−</button><b>${sheet.days}</b><button class="iconbtn" data-act="plus" aria-label="Więcej">+</button></div>
@@ -305,15 +351,17 @@ function viewToday(k) {
     cooks.forEach(x => { h += `<a class="card tint row" href="#przepis/${x.e.r}"><div class="emo">🍳</div><div class="grow"><b>Gotujesz: ${esc(recipe(x.e.r).name)}</b><div class="small muted">${esc(x.m)} na ${x.e.cook} ${plural(x.e.cook, 'dzień', 'dni', 'dni')}</div></div>${I.chev}</a>`; });
     h += '</div>';
   }
+  const warn = kcalWarning(k);
+  if (warn) h += `<div style="margin-top:12px">${warn}</div>`;
   h += `<section class="section"><h3>Posiłki</h3><div class="stack">`;
   meals().forEach((m, i) => {
     const e = entry(k, i); const r = e && recipe(e.r);
     if (!r) { h += `<button class="card meal empty-meal" data-slot="${i}"><span class="tiny">${esc(m)}</span><span class="row" style="gap:6px;color:var(--accent);font-weight:650">${I.plus} Wybierz danie</span></button>`; return; }
-    const n = scaleN(perPortion(r), e.n || 1);
+    const f = portionF(e, i); const n = mealN(e, i);
     const from = e.from ? `z gotowania w ${dayLabel(parseKey(e.from))}` : e.cook > 1 ? `gotujesz na ${e.cook} dni` : '';
     h += `<div class="card meal row ${ea[i] ? 'done' : ''}">
       <button class="eat ${ea[i] ? 'on' : ''}" data-eat="${i}" aria-label="Zjedzone">${I.check}</button>
-      <a class="grow" href="#przepis/${r.id}" style="color:inherit;text-decoration:none"><span class="tiny">${esc(m)}${from ? ' · ' + esc(from) : ''}</span><b class="nm">${esc(r.name)}</b><span class="tiny">${r0(n.kcal)} kcal · B ${r0(n.b)} · T ${r0(n.t)} · W ${r0(n.w)}</span></a>
+      <a class="grow" href="#przepis/${r.id}/${f}" style="color:inherit;text-decoration:none"><span class="tiny">${esc(m)}${from ? ' · ' + esc(from) : ''}</span><b class="nm">${esc(r.name)}</b><span class="tiny">${portionTxt(f)} · ${r0(n.kcal)} kcal · B ${r0(n.b)} · T ${r0(n.t)} · W ${r0(n.w)}</span></a>
       <button class="iconbtn sm" data-slot="${i}" aria-label="Zmień danie">⇄</button></div>`;
   });
   h += `</div></section>`;
@@ -338,6 +386,7 @@ function viewPlan(k) {
     const d = addDays(mon, j); const dk = keyOf(d); const n = dayN(dk);
     const pills = (isShopDay(d) ? '<span class="pill shop">🛒 zakupy</span>' : '') + (isCookDay(d) ? '<span class="pill ok">🍳 gotowanie</span>' : '');
     h += `<div class="daycard ${dk === todayKey() ? 'today' : ''}"><div class="row between dayhead"><a href="#dzis/${dk}" class="dname"><b>${esc(DOW_FULL[d.getDay()])}</b> <span class="tiny">${ddmm(d)}</span></a><span class="row" style="gap:6px">${pills}</span></div>${n.kcal ? `<div class="daymacro"><b>${r0(n.kcal)} kcal</b><span>B ${r0(n.b)} g</span><span>W ${r0(n.w)} g</span><span>T ${r0(n.t)} g</span></div>${isPremium() ? `<details class="daymicro"><summary>Witaminy i minerały${lowCount(n) ? ` <span class="pill warnp sm">${lowCount(n)} poniżej 60%</span>` : ''}</summary>${microBars(n)}</details>` : `<a class="daymicro locked" href="#premium">${I.lock} Witaminy i minerały w Premium</a>`}` : ''}`;
+    h += kcalWarning(dk, true);
     meals().forEach((m, i) => {
       const e = entry(dk, i); const r = e && recipe(e.r);
       h += `<button class="slot ${r ? '' : 'free'}" data-k="${dk}" data-i="${i}"><span class="mname">${esc(m)}</span><span class="grow">${r ? esc(r.name) + (e.from ? ' <span class="tiny">↺</span>' : e.cook > 1 ? ` <span class="pill ok sm">×${e.cook}</span>` : '') : '<span class="add">+ dodaj</span>'}</span></button>`;
@@ -410,13 +459,19 @@ function viewRecipes() {
   h += `<div class="stack">${list.map(r => { const n = perPortion(r); return isLocked(r) ? `<a class="card row lockedcard" href="#premium"><div class="grow"><b class="nm">${esc(r.name)}</b><div class="tiny">${r0(n.kcal)} kcal / porcja · Premium</div></div><span class="lk">${I.lock}</span></a>` : `<a class="card row" href="#przepis/${r.id}"><div class="grow"><b class="nm">${esc(r.name)}</b><div class="tiny">${r0(n.kcal)} kcal · ${r0(n.b)} g białka / porcja · ${r.portions} ${plural(r.portions, 'porcja', 'porcje', 'porcji')}${r.sample ? ' · przykład' : ''}</div></div>${I.chev}</a>`; }).join('')}</div>`;
   view.innerHTML = h;
 }
-function viewRecipe(id) {
+function viewRecipe(id, fArg) {
   const r = recipe(id);
   if (!r) { location.hash = '#przepisy'; return; }
   if (isLocked(r)) { location.replace('#premium'); toast('Ten przepis jest w Premium'); return; }
   const n = perPortion(r);
   let h = backLink('#przepisy', 'Przepisy');
   h += `<h1 style="font-size:24px">${esc(r.name)}</h1><div class="recipe-meta"><span class="pill ok">${r0(n.kcal)} kcal / porcja</span><span class="pill">${r.portions} ${plural(r.portions, 'porcja', 'porcje', 'porcji')}</span>${r.tag ? `<span class="pill">${esc(r.tag)}</span>` : ''}</div>`;
+  const pf = num(fArg);
+  if (pf && pf !== 1) {
+    const np = scaleN(n, pf);
+    h += `<div class="card tint" style="margin-top:14px"><b>Twoja porcja w planie: ${portionTxt(pf)}</b><div class="small muted">${r0(np.kcal)} kcal · B ${r0(np.b)} g · T ${r0(np.t)} g · W ${r0(np.w)} g. Porcja jest dopasowana do Twojego celu kalorii i liczby posiłków.</div></div>`;
+    h += `<section class="section"><h3>Składniki na Twoją porcję</h3><ul class="checklist card" style="padding:4px 14px">${r.items.map(([pid, g]) => { const p = product(pid); return p ? `<li class="ing"><span>${esc(p.name)}</span><span class="tiny">${g ? esc(qtyText(p, g * pf / Math.max(1, r.portions || 1))) : 'do smaku'}</span></li>` : ''; }).join('')}</ul></section>`;
+  }
   h += `<section class="section"><h3>Wartości na porcję</h3><div class="card"><table class="macro"><tr><td>Kalorie</td><td><b>${r0(n.kcal)} kcal</b></td></tr><tr><td>Białko</td><td>${fmt(n.b)} g</td></tr><tr><td>Tłuszcz</td><td>${fmt(n.t)} g</td></tr><tr><td>Węglowodany</td><td>${fmt(n.w)} g</td></tr><tr><td>Błonnik</td><td>${fmt(n.m.fib)} g</td></tr></table></div></section>`;
   h += `<section class="section"><h3>Witaminy i minerały (porcja)</h3>${isPremium() ? `<div class="card">${microBars(n)}</div>` : premiumTeaser('Pełne mikroskładniki w Premium', '16 witamin i minerałów dla każdego przepisu')}</section>`;
   h += `<section class="section"><h3>Składniki (cały przepis)</h3><ul class="checklist card" style="padding:4px 14px">${r.items.map(([pid, g]) => { const p = product(pid); return p ? `<li class="ing"><span>${esc(p.name)}</span><span class="tiny">${g ? esc(qtyText(p, g)) : 'do smaku'}</span></li>` : ''; }).join('')}</ul></section>`;
@@ -520,14 +575,15 @@ function viewNewProduct() {
 /* ---------- Więcej / ustawienia ---------- */
 function viewMore() {
   let h = `<header class="top"><div><div class="eyebrow">Więcej</div><h1>Profil</h1></div></header>`;
-  h += isPremium() ? `<div class="card tint row"><div class="pico">${I.star}</div><div class="grow"><b>Premium aktywne</b><div class="small muted">Dziękujemy za wsparcie!</div></div></div>` : `<a class="card gold row" href="#premium"><div class="pico">${I.star}</div><div class="grow"><b>Przejdź na Premium</b><div class="small muted">7 dni za darmo, potem od 6,67 zł/mies.</div></div>${I.chev}</a>`;
+  h += isPremium() ? `<div class="card tint row"><div class="pico">${I.star}</div><div class="grow"><b>Premium aktywne</b><div class="small muted">Dziękujemy za wsparcie!</div></div></div>` : `<a class="card gold row" href="#premium"><div class="pico">${I.star}</div><div class="grow"><b>Przejdź na Premium</b><div class="small muted">Wszystkie funkcje na zawsze, jednorazowo ${PREMIUM_PRICE_FALLBACK}</div></div>${I.chev}</a>`;
   h += `<div class="stack" style="margin-top:14px">
     <a class="card row" href="#ustawienia"><div class="grow"><b>Ustawienia diety</b><div class="tiny">${meals().length} ${plural(meals().length, 'posiłek', 'posiłki', 'posiłków')} · ${set().kcal} kcal · zakupy: ${set().shopDays.length ? WEEK_ORDER.filter(x => set().shopDays.includes(x)).map(x => DOW[x]).join(', ') : 'brak'}</div></div>${I.chev}</a>
+    <a class="card row" href="#ustawienia"><div class="grow"><b>Motyw kolorystyczny</b><div class="tiny">${esc((THEMES.find(t => t[0] === set().theme) || THEMES[0])[1])}</div></div>${I.chev}</a>
     <a class="card row" href="#pomiary"><div class="grow"><b>Pomiary</b><div class="tiny">Waga i wykres postępów${isPremium() ? '' : ' · Premium'}</div></div>${I.chev}</a>
     <a class="card row" href="#kopia"><div class="grow"><b>Kopia danych</b><div class="tiny">Zapisz lub wczytaj przepisy i plan</div></div>${I.chev}</a>
   </div>
   <a class="card row" href="polityka-prywatnosci.html" target="_blank" rel="noopener" style="margin-top:12px"><div class="grow"><b>Polityka prywatności</b><div class="tiny">Twoje dane zostają w telefonie</div></div>${I.chev}</a>
-  <p class="tiny" style="margin:24px 6px">Wartości odżywcze są orientacyjne i pochodzą z tabel składu żywności. Aplikacja nie zastępuje porady lekarza ani dietetyka.</p>`;
+  <p class="tiny" style="margin:24px 6px">Wartości odżywcze są orientacyjne i pochodzą z tabel składu żywności. Jadłoplan nie jest wyrobem medycznym i nie służy do diagnozowania ani leczenia chorób. Nie zastępuje porady lekarza ani dietetyka.</p>`;
   view.innerHTML = h;
 }
 
@@ -549,10 +605,13 @@ function settingsForm(onboarding) {
     <label class="field"><span>Dzienny cel kalorii</span><span class="unit"><input type="number" id="p-kcal" value="${s.kcal}"><em>kcal</em></span></label>
     <div class="tiny">Wyliczone wzorem Mifflina-St Jeora. Możesz wpisać własną wartość.</div>
   </div></section>
-  <section class="section" data-step="2"><h3>Ile posiłków dziennie?</h3><div class="card stack">
-    <div class="seg" data-name="meals">${[2, 3, 4, 5, 6].map(n => `<button type="button" data-v="${n}" class="${s.meals.length === n ? 'on' : ''}">${n}</button>`).join('')}</div>
-    <div class="stack" id="mealnames">${s.meals.map((m, i) => `<input data-meal="${i}" value="${esc(m)}" aria-label="Nazwa posiłku ${i + 1}">`).join('')}</div>
+  <section class="section" data-step="2"><h3>Ile posiłków dziennie jesz?</h3><div class="card stack">
+    <div class="small muted">Wybierz od 2 do 5. Porcje dopasujemy tak, żeby razem dawały Twój cel ${s.kcal} kcal: przy 2 posiłkach są większe, przy 5 mniejsze.</div>
+    <div class="seg" data-name="meals">${[2, 3, 4, 5].map(n => `<button type="button" data-v="${n}" class="${s.meals.length === n ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <div class="stack" id="mealnames">${s.meals.map((m, i) => `<div class="mealrow"><input data-meal="${i}" value="${esc(m)}" aria-label="Nazwa posiłku ${i + 1}"><span class="pill">ok. ${mealTarget(i)} kcal</span></div>`).join('')}</div>
+    ${onboarding ? '' : `<label class="row between" style="gap:12px"><span><b class="small">Dopasuj porcje do celu kcal</b><div class="tiny">Wyłączone: zawsze 1 porcja z przepisu.</div></span><input type="checkbox" id="autoP" ${s.autoPortions ? 'checked' : ''} style="width:24px;height:24px"></label>`}
   </div></section>
+  ${onboarding ? '' : `<section class="section" data-step="0"><h3>Motyw kolorystyczny</h3><div class="card"><div class="themes">${THEMES.map(([id, nm, c]) => `<button type="button" class="themebtn ${s.theme === id ? 'on' : ''}" data-theme="${id}"><i style="background:${c}"></i>${esc(nm)}</button>`).join('')}</div><div class="tiny" style="margin-top:8px">Tryb jasny lub ciemny ustawia się sam, tak jak w telefonie.</div></div></section>`}
   <section class="section" data-step="3"><h3>W które dni robisz zakupy?</h3><div class="card">${weekdayChips('shopDays', s.shopDays)}<div class="tiny" style="margin-top:8px">Lista zakupów obejmie dni do kolejnych zakupów.</div></div></section>
   <section class="section" data-step="4"><h3>W które dni gotujesz?</h3><div class="card">${weekdayChips('cookDays', s.cookDays)}<div class="tiny" style="margin-top:8px">W dzień gotowania jedno danie wypełni plan do następnego gotowania. Zaznacz wszystkie, jeśli gotujesz codziennie.</div></div></section>
   <section class="section" data-step="5"><h3>Twoje sklepy</h3><div class="card stack">
@@ -575,6 +634,8 @@ function bindSettings(root, rerender) {
   const act = root.querySelector('#p-act'); if (act) act.onchange = () => { p.act = +act.value; recalc(); };
   const goal = root.querySelector('#p-goal'); if (goal) goal.onchange = () => { p.goal = +goal.value; recalc(); };
   const kc = root.querySelector('#p-kcal'); if (kc) kc.oninput = () => { s.kcal = Math.max(800, num(kc.value) || 0) || 2000; save(); };
+  const ap = root.querySelector('#autoP'); if (ap) ap.onchange = () => { s.autoPortions = ap.checked; save(); };
+  root.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => { s.theme = b.dataset.theme; applyTheme(); save(); rerender(); });
   root.querySelectorAll('[data-meal]').forEach(inp => inp.oninput = () => { s.meals[+inp.dataset.meal] = inp.value || `Posiłek ${+inp.dataset.meal + 1}`; save(); });
   root.querySelectorAll('.wchips[data-name]').forEach(w => w.onclick = ev => {
     const b = ev.target.closest('[data-d]'); if (!b) return;
@@ -600,7 +661,7 @@ function viewSettings() {
 /* ---------- kreator startowy ---------- */
 let obStep = 1;
 function viewOnboarding() {
-  const titles = ['', 'Policzmy Twoje kalorie', 'Twój dzień', 'Zakupy', 'Gotowanie', 'Sklepy'];
+  const titles = ['', 'Policzmy Twoje kalorie', 'Ile posiłków dziennie?', 'Zakupy', 'Gotowanie', 'Sklepy'];
   const tmp = document.createElement('div'); tmp.innerHTML = settingsForm(true);
   const sec = tmp.querySelector(`[data-step="${obStep}"]`);
   sec.querySelector('h3').remove();
@@ -639,23 +700,78 @@ function viewWeights() {
 }
 
 /* ---------- Premium ---------- */
-// Płatności: w aplikacji na Androida podłączymy RevenueCat (Google Play Billing). W przeglądarce działa tryb testowy.
+// Płatności przez Google Play Billing (cordova-plugin-purchase, bez zewnętrznych serwerów).
+// Premium to jednorazowy zakup na zawsze (produkt w Play Console: „premium_na_zawsze”, 4,99 zł).
+// Zakup jest przypisany do konta Google, więc wraca po reinstalacji lub na nowym telefonie.
+const PREMIUM_PRICE_FALLBACK = '4,99 zł';
+const PRODUCTS_IAP = [
+  { id: 'premium_na_zawsze', kind: 'once' },
+];
+const TEST_BUILD = !window.Capacitor?.isNativePlatform?.() || window.JADLOPLAN_TEST === true; // przeglądarka albo APK do testów
 const Billing = {
-  async purchase(plan) {
-    if (window.Capacitor?.Plugins?.Purchases) { /* TODO: RevenueCat: Purchases.purchasePackage(...) */ }
-    S.premium = true; save(); toast('Tryb testowy: Premium włączone'); render();
+  ready: false, failed: false, busy: false,
+  store: null,
+  products() { return this.store ? PRODUCTS_IAP.map(x => ({ ...x, p: this.store.get(x.id) })).filter(x => x.p && x.p.canPurchase !== undefined && x.p.offers?.length) : []; },
+  owned() { return !!this.store && PRODUCTS_IAP.some(x => this.store.owned(x.id)); },
+  sync() {
+    if (!this.ready) return;
+    if (this.owned() && !S.premium) { S.premium = true; save(); render(); }
+  },
+  async init() {
+    const C = window.CdvPurchase; if (!C) { this.failed = true; return; }
+    const { store, ProductType, Platform } = C; this.store = store;
+    store.verbosity = C.LogLevel.WARNING;
+    store.register(PRODUCTS_IAP.map(x => ({ id: x.id, type: x.kind === 'sub' ? ProductType.PAID_SUBSCRIPTION : ProductType.NON_CONSUMABLE, platform: Platform.GOOGLE_PLAY })));
+    store.when()
+      .approved(t => t.finish())
+      .finished(() => { this.busy = false; this.sync(); if (S.premium) toast('Premium aktywne. Dziękujemy!'); })
+      .productUpdated(() => { if (location.hash === '#premium') render(); })
+      .receiptUpdated(() => this.sync());
+    store.error(e => { this.busy = false; if (e?.code !== C.ErrorCode.PAYMENT_CANCELLED) toast('Płatność nie powiodła się. Spróbuj ponownie.'); if (location.hash === '#premium') render(); });
+    try {
+      const errs = await store.initialize([Platform.GOOGLE_PLAY]);
+      this.ready = true; this.failed = !!errs?.length && !this.products().length;
+      // Brak zakupu w Google Play nie zabiera Premium od razu (np. gdy telefon jest offline): tylko dodaje, gdy zakup jest.
+      if (this.owned() && !S.premium) { S.premium = true; save(); render(); }
+    } catch { this.failed = true; }
+    if (location.hash === '#premium') render();
+  },
+  async buy(id) {
+    const x = this.products().find(y => y.id === id); if (!x || this.busy) return;
+    this.busy = true; render();
+    const err = await x.p.getOffer().order();
+    if (err) { this.busy = false; render(); }
+  },
+  async restore() {
+    if (!this.store) return toast('Przywracanie działa w aplikacji z Google Play');
+    toast('Sprawdzam zakupy w Google Play…');
+    await this.store.restorePurchases();
+    this.sync(); toast(S.premium ? 'Przywrócono Premium' : 'Nie znaleziono zakupów na tym koncie Google');
   },
 };
+document.addEventListener('deviceready', () => Billing.init(), false);
+
+const offerPrice = x => x.p.pricing?.price || x.p.getOffer()?.pricingPhases?.[0]?.price || PREMIUM_PRICE_FALLBACK;
 function viewPremium() {
   const perks = [['🧪', 'Witaminy i minerały', '16 mikroskładników w każdym przepisie i dniu, z ostrzeżeniem o niedoborach'], ['📖', 'Cała baza przepisów', `${PREMIUM_SAMPLES_N} dodatkowych gotowych dań z wyliczonymi wartościami`], ['✍️', `Do ${PREMIUM_RECIPES} własnych przepisów`, `W wersji darmowej: ${FREE_RECIPES}`], ['🏪', 'Kilka sklepów', 'Lista zakupów podzielona na Twoje sklepy'], ['📅', 'Plan na dłużej', 'Planuj dowolną liczbę tygodni do przodu'], ['📈', 'Pomiary', 'Waga i wykres postępów']];
-  let h = backLink('#wiecej', 'Profil') + `<div class="premium-hero"><div class="big-emoji">⭐</div><h1>Jadłoplan Premium</h1><p class="muted">Wszystko, czego potrzebujesz, żeby trzymać dietę bez liczenia na kartce.</p></div>`;
+  let h = backLink('#wiecej', 'Profil') + `<div class="premium-hero"><div class="big-emoji">⭐</div><h1>Jadłoplan Premium</h1><p class="muted">Wszystkie funkcje bez ograniczeń.</p></div>`;
   h += `<div class="card stack">${perks.map(p => `<div class="row"><div class="emo">${p[0]}</div><div class="grow"><b>${p[1]}</b><div class="small muted">${p[2]}</div></div></div>`).join('')}</div>`;
-  if (isPremium()) h += `<div class="card tint" style="margin-top:14px"><b>Premium jest aktywne.</b></div><button class="btn ghost block" id="off" style="margin-top:10px">Wyłącz Premium (tryb testowy)</button>`;
-  else h += `<div class="plans"><button class="plan" data-plan="year"><span class="pill ok">oszczędzasz 33%</span><b>79,99 zł / rok</b><span class="tiny">6,67 zł miesięcznie</span></button><button class="plan" data-plan="month"><b>9,99 zł / mies.</b><span class="tiny">płatne co miesiąc</span></button></div>
-    <p class="tiny" style="text-align:center;margin:10px 0 0">7 dni za darmo, potem płatność przez Google Play. Anulujesz w dowolnej chwili w Google Play.</p>`;
+  const list = Billing.products();
+  if (isPremium()) {
+    h += `<div class="card tint" style="margin-top:14px"><b>Premium jest aktywne.</b><div class="small muted">Dziękujemy za wsparcie!</div></div>`;
+  } else if (list.length) {
+    h += `<div class="plans">${list.map(x => `<button class="plan" data-buy="${x.id}" ${Billing.busy ? 'disabled' : ''}><b>${esc(offerPrice(x))}</b><span class="tiny">jednorazowo, na zawsze</span></button>`).join('')}</div>`;
+    h += `<p class="tiny" style="text-align:center;margin:10px 0 0">Płacisz raz przez Google Play. Bez subskrypcji i bez kolejnych opłat.</p>`;
+  } else {
+    h += `<div class="plans"><div class="plan" style="cursor:default"><b>${PREMIUM_PRICE_FALLBACK}</b><span class="tiny">jednorazowo, na zawsze</span></div></div>`;
+    h += `<p class="tiny" style="text-align:center;margin:10px 0 0">${Billing.store && !Billing.ready ? 'Łączę się z Google Play…' : 'Zakup jest możliwy w aplikacji pobranej z Google Play.'}</p>`;
+  }
+  if (!isPremium()) h += `<button class="btn ghost block" id="restore" style="margin-top:14px">Przywróć zakupy</button><p class="tiny" style="text-align:center;margin:6px 0 0">Kupiłeś już Premium? Zakup jest przypisany do Twojego konta Google, więc działa też po zmianie telefonu.</p>`;
+  if (TEST_BUILD) h += `<hr class="sep" style="margin:22px 0 12px"><div class="tiny" style="text-align:center">Wersja testowa (nie trafia do sklepu)</div><button class="btn ghost block" id="testtoggle" style="margin-top:8px">${isPremium() ? 'Wyłącz' : 'Włącz'} Premium testowo</button>`;
   view.innerHTML = h;
-  view.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => Billing.purchase(b.dataset.plan));
-  const off = view.querySelector('#off'); if (off) off.onclick = () => { S.premium = false; save(); render(); };
+  view.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => Billing.buy(b.dataset.buy));
+  const r = view.querySelector('#restore'); if (r) r.onclick = () => Billing.restore();
+  const t = view.querySelector('#testtoggle'); if (t) t.onclick = () => { S.premium = !S.premium; save(); toast(S.premium ? 'Tryb testowy: Premium włączone' : 'Tryb testowy: Premium wyłączone'); render(); };
 }
 
 /* ---------- kopia danych ---------- */
@@ -672,15 +788,20 @@ function viewBackup() {
 }
 
 /* ---------- router ---------- */
+function applyTheme() {
+  const t = set().theme || 'zielony';
+  document.documentElement.dataset.theme = t;
+}
 const TABS = { dzis: 'dzis', plan: 'plan', zakupy: 'zakupy', przepisy: 'przepisy', przepis: 'przepisy', 'przepis-edycja': 'przepisy', 'produkt-nowy': 'przepisy', wiecej: 'wiecej', ustawienia: 'wiecej', pomiary: 'wiecej', premium: 'wiecej', kopia: 'wiecej' };
 function render() {
-  const [route, arg] = (location.hash.slice(1) || 'dzis').split('/');
+  const [route, arg, arg2] = (location.hash.slice(1) || 'dzis').split('/');
+  applyTheme();
   if (!S.onboarded && route !== 'start') { location.replace('#start'); return; }
   document.body.classList.toggle('onboarding', route === 'start');
   if (route !== 'przepis-edycja' && route !== 'produkt-nowy') draft = null;
   ({
     dzis: () => viewToday(arg), plan: () => viewPlan(arg), zakupy: () => viewShop(arg), przepisy: viewRecipes,
-    przepis: () => viewRecipe(arg), 'przepis-edycja': () => viewEditor(arg), 'produkt-nowy': viewNewProduct,
+    przepis: () => viewRecipe(arg, arg2), 'przepis-edycja': () => viewEditor(arg), 'produkt-nowy': viewNewProduct,
     wiecej: viewMore, ustawienia: viewSettings, pomiary: viewWeights, premium: viewPremium, kopia: viewBackup, start: viewOnboarding,
   }[route] || (() => { location.replace('#dzis'); }))();
   const tab = TABS[route];

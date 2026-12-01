@@ -16,20 +16,27 @@ C:\Java\bin\keytool -genkeypair -v -keystore jadloplan-upload.jks -alias upload 
 Program zapyta o hasło (wpisz je dwa razy) i o dane (imię, firma: AI Expert Lab, kraj: PL).
 Hasło zapisz w menedżerze haseł. **Folder `jadloplan-klucze` skopiuj na pendrive.**
 
-## Przy każdej wersji: podpisz plik
+## Przy każdej wersji: pobierz i podpisz plik
 
-1. GitHub → repo jadloplan → **Actions** → ostatni zielony przebieg „Android .aab” → na dole **Artifacts** → pobierz i rozpakuj.
-2. Wrzuć `jadloplan-1.0.0-niepodpisany.aab` do `E:\Jadloplan\jadloplan-klucze` i uruchom:
+Klucz zostaje ten sam. Nowego nie zakładasz, nigdy.
+
+1. Pobierz najnowszy plik bez podpisu (zawsze ten sam link, odświeża się po każdej zmianie w `main`):
+   https://github.com/damianpkorecki-tech/jadloplan/releases/download/do-sklepu/jadloplan-niepodpisany.aab
+2. Przenieś `jadloplan-niepodpisany.aab` do `E:\Jadloplan\jadloplan-klucze` (podmień stary plik).
+3. W PowerShell:
 
 ```powershell
 cd E:\Jadloplan\jadloplan-klucze
-copy jadloplan-1.0.0-niepodpisany.aab jadloplan-1.0.0.aab
-C:\Java\bin\jarsigner -keystore jadloplan-upload.jks -sigalg SHA256withRSA -digestalg SHA-256 jadloplan-1.0.0.aab upload
-C:\Java\bin\jarsigner -verify jadloplan-1.0.0.aab
+copy jadloplan-niepodpisany.aab jadloplan-podpisany.aab -Force
+C:\Java\bin\jarsigner -keystore jadloplan-upload.jks -sigalg SHA256withRSA -digestalg SHA-256 jadloplan-podpisany.aab upload
+C:\Java\bin\jarsigner -verify jadloplan-podpisany.aab
 ```
 
-Ostatnia komenda ma wypisać `jar verified`. Plik `jadloplan-1.0.0.aab` wgrywasz do Play Console.
+Program zapyta o hasło do klucza. Ostatnia komenda ma wypisać `jar verified`.
+Jeśli za pierwszym razem używałeś Javy z innego folderu, podmień `C:\Java\bin\` na tamten folder.
 
-## Kolejne wersje
+4. Plik `jadloplan-podpisany.aab` wgrywasz do Play Console (Testowanie → Testy wewnętrzne → Utwórz nową wersję).
 
-Przed nową wersją podnoszę `versionCode` (1, 2, 3…) i `versionName` w kodzie. Google odrzuca plik z tym samym `versionCode`.
+## Numer wersji
+
+Każdy plik wgrany do Play Console musi mieć wyższy numer wersji (`versionCode`) niż poprzedni. Podnoszę go w kodzie przy zmianach, więc plik z linku zawsze jest gotowy do wgrania. Obecnie: versionCode 2, wersja 1.0.1.
