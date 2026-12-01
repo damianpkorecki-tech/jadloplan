@@ -128,6 +128,19 @@ Jadłoplan nie ma reklam, więc wystarczy deklaracja „nie zawiera reklam”. G
 - Wpis musi być odpowiedni dla każdego odbiorcy, niezależnie od oceny treści.
 - Grafiki (wymagania z Play Console): ikona **512×512 PNG**, grafika promocyjna **1024×500**, zrzuty ekranu telefonu – od **2 do 8**. Zrzuty z tekstem przygotuj osobno dla każdego języka wpisu.
 
+**Dodatkowo (sprawdzone 1.12.2026):**
+- Krótki opis: bez emoji, symboli (★), wielkich liter dla podkreślenia i haseł „pobierz teraz”. Kropka na końcu tylko, gdy jest kilka zdań.
+- Pełny opis: nie powtarzaj krótkiego opisu, nie porównuj się z innymi aplikacjami, nie używaj cudzych marek bez zgody.
+- Ikona: 32-bitowy PNG (z kanałem alfa), 512×512, do 1 MB, bez odznak i napisów o cenie lub rankingu.
+- Grafika promocyjna: obowiązkowa, 1024×500, JPEG lub 24-bitowy PNG bez przezroczystości.
+- Zrzuty telefonu: 2–8, JPEG lub 24-bitowy PNG, do 8 MB, boki 320–3840 px, dłuższy bok najwyżej 2,3 raza dłuższy od krótszego. Tekst najwyżej na 20% obrazu, bez „najlepsza”, „nr 1”, „nowość”, „promocja”, „za darmo”. Do polecania przez Google: co najmniej 4 zrzuty 1080×1920.
+- Film (opcjonalny): link YouTube, publiczny lub niepubliczny, bez reklam i ograniczenia wiekowego.
+
+**Inne strony, o które pytałeś:**
+- [Zgodność z przepisami eksportowymi](https://support.google.com/googleplay/android-developer/answer/113770?hl=pl): Google Play to usługa firmy z USA, więc aplikacje podlegają amerykańskim przepisom eksportowym (szyfrowanie, kraje objęte embargiem). Jadłoplan nie ma własnego szyfrowania, używa tylko standardowego HTTPS Androida, więc nie trzeba niczego zgłaszać. Do krajów objętych embargiem Google sam blokuje pobieranie.
+- [Wcześniejsze powiadomienie zespołu weryfikacji](https://support.google.com/googleplay/android-developer/answer/6320428): formularz na szczególne sytuacje (zgoda właściciela marki, aplikacja rządowa, współpraca z placówką medyczną, usługa ułatwień dostępu, organizacja non-profit). Jadłoplanu nie dotyczy.
+- [Kurs Play Academy o wpisie w sklepie](https://playacademy.exceedlms.com/student/activity/7239-comply-with-google-play-store-listing-policies): wymaga zalogowania, treść pokrywa się z zasadami dotyczącymi metadanych powyżej.
+
 ---
 
 ## 10. Dzieci i program Rodzina
@@ -181,7 +194,7 @@ Legenda: ✅ spełnione · ⚠️ do poprawy · ⬜ do zrobienia. Kto: **kod** (
 **Do poprawy w kodzie (kod, w toku w wątku o Premium)**
 - ⚠️ Zakup Premium: teraz „tryb testowy” włącza Premium za darmo, a ekran pokazuje stare ceny subskrypcji. Musi być Google Play Billing, cena 4,99 zł jednorazowo, przycisk „Przywróć zakup”, bez przycisku „Wyłącz Premium (tryb testowy)” w wersji sklepowej.
 - ⚠️ Opis w sklepie: dopisać zdanie „Jadłoplan nie jest wyrobem medycznym i nie służy do diagnozowania, leczenia ani zapobiegania chorobom. Przed zmianą diety skonsultuj się z lekarzem lub dietetykiem.” i usunąć linijkę z cenami subskrypcji.
-- ⬜ Nowe zrzuty ekranu po zmianie ikony, motywów i ekranu Premium (stare pokazują subskrypcję).
+- ✅ Nowe zrzuty ekranu (nowa ikona, Premium 4,99 zł jednorazowo), ikona jako 32-bitowy PNG, krótki opis bez kropki, opis bez nagłówków wielkimi literami i bez nazwy Lidl (1.12.2026).
 - ⬜ (Zalecane) w aplikacji, w Profilu, dopisać „Aplikacja nie jest wyrobem medycznym”.
 - ⬜ Po przeniesieniu polityki na aiexpertlab.pl: link w aplikacji może zostać do pliku w aplikacji (działa bez internetu), treść jest ta sama.
 
@@ -227,8 +240,11 @@ Oficjalne strony Google (sprawdzone 1.12.2026):
 - Nadużycia urządzeń i sieci: https://support.google.com/googleplay/android-developer/answer/16559646
 - Wpis w sklepie, dobre praktyki: https://support.google.com/googleplay/android-developer/answer/13393723
 - Zasady dotyczące metadanych: https://support.google.com/googleplay/android-developer/answer/9898842
+- Grafiki i zrzuty ekranu: https://support.google.com/googleplay/android-developer/answer/9866151
+- Zgodność z przepisami eksportowymi: https://support.google.com/googleplay/android-developer/answer/113770
+- Wcześniejsze powiadomienie zespołu weryfikacji: https://support.google.com/googleplay/android-developer/answer/6320428
 - Naruszenia zasad i odwołania: https://support.google.com/googleplay/android-developer/answer/2477981
 - Zmiany zasad z października 2026: https://support.google.com/googleplay/android-developer/answer/18100766
 - Zmiany zasad z lipca 2026: https://support.google.com/googleplay/android-developer/answer/17134731
 
-Uwaga: wymiary grafik w rozdziale 9 i kategoria w deklaracji zdrowotnej w rozdziale 5 pochodzą z ogólnych wymagań Play Console, a nie z pobranych stron. Sprawdź je w formularzu Play Console przy wypełnianiu.
+Uwaga: kategoria w deklaracji zdrowotnej w rozdziale 5 pochodzi z ogólnych wymagań Play Console, a nie z pobranej strony. Sprawdź ją w formularzu przy wypełnianiu.
