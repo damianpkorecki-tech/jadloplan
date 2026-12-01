@@ -1,0 +1,69 @@
+name: Android APK do testów
+
+# Buduje plik APK do zainstalowania na własnym telefonie (ten sam kod co wersja do sklepu,
+# wersja „release”, podpisana kluczem TESTOWYM z android/klucz-testowy).
+# Gotowy plik trafia do GitHub Release „wersja-testowa”, stały link do pobrania:
+# https://github.com/damianpkorecki-tech/jadloplan/releases/download/wersja-testowa/jadloplan-test.apk
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-test
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Zależności
+        run: npm ci
+
+      - name: Kopiowanie aplikacji do projektu Android
+        run: npx cap sync android
+
+      - name: Budowa APK (release)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Podpis kluczem testowym
+        run: |
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          T="$ANDROID_HOME/build-tools/$BT"
+          "$T/zipalign" -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk wyrownany.apk
+          "$T/apksigner" sign --ks android/klucz-testowy/testowy.p12 --ks-pass pass:jadloplan-test \
+            --ks-key-alias test --out jadloplan-test.apk wyrownany.apk
+          "$T/apksigner" verify jadloplan-test.apk
+          ls -la jadloplan-test.apk
+
+      - name: Publikacja w GitHub Release „wersja-testowa”
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          gh release delete wersja-testowa --cleanup-tag -y || true
+          gh release create wersja-testowa jadloplan-test.apk \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Jadłoplan $V – wersja testowa na telefon" \
+            --notes "Plik do zainstalowania na telefonie z Androidem (nie przez Google Play). Zbudowano z ${GITHUB_REF_NAME} ($(echo $GITHUB_SHA | cut -c1-7)), $(TZ=Europe/Warsaw date '+%d.%m.%Y %H:%M')."
